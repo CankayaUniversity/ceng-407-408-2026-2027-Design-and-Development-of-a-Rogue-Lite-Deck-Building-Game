@@ -28,7 +28,7 @@ namespace Corpanimente.Tests.Data
         public void AllCards_HaveUniqueIds()
         {
             var duplicates = LoadAllCards()
-                .GroupBy(card => card.GetId())
+                .GroupBy(card => card.Id)
                 .Where(group => group.Count() > 1)
                 .Select(group => $"{group.Key}: {string.Join(", ", group.Select(card => card.name))}")
                 .ToList();
@@ -40,8 +40,8 @@ namespace Corpanimente.Tests.Data
         public void AllCards_HaveValidIds()
         {
             var invalid = LoadAllCards()
-                .Where(card => string.IsNullOrEmpty(card.GetId())
-                            || !Regex.IsMatch(card.GetId(), CardData.IdPattern))
+                .Where(card => string.IsNullOrEmpty(card.Id)
+                            || !Regex.IsMatch(card.Id, CardData.IdPattern))
                 .Select(card => card.name)
                 .ToList();
 
