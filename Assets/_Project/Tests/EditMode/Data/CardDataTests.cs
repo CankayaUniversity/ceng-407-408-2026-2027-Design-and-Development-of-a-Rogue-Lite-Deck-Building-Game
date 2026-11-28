@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Corpanimente.Content;
+using Corpanimente.Rules.Cards;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -46,6 +49,37 @@ namespace Corpanimente.Tests.Data
                 .ToList();
 
             Assert.IsEmpty(invalid, "Cards with invalid ids:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
+        public void AllCards_DamageEffects_HaveDamageType()
+        {
+            var missing = LoadAllCards()
+                .SelectMany(card => card.Effects.Select((effect, index) => (card, effect, index)))
+                .Where(row => row.effect.Kind == EffectKind.Damage && row.effect.DamageType == null)
+                .Select(row => $"{row.card.name}: effect {row.index}")
+                .ToList();
+
+            Assert.IsEmpty(missing, "Damage effects without a damage type:\n" + string.Join("\n", missing));
+        }
+
+        [Test]
+        public void AllCards_InitialProperties_HaveNoDuplicateKeys()
+        {
+            var invalid = new List<string>();
+            foreach (CardData card in LoadAllCards())
+            {
+                try
+                {
+                    _ = card.InitialProperties;
+                }
+                catch (ArgumentException exception)
+                {
+                    invalid.Add($"{card.name}: {exception.Message}");
+                }
+            }
+
+            Assert.IsEmpty(invalid, "Cards whose initial properties cannot be built:\n" + string.Join("\n", invalid));
         }
     }
 }

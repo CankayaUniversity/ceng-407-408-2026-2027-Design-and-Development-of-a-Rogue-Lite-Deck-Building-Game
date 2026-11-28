@@ -18,3 +18,5 @@ MonoBehaviour:
   illustration: {fileID: 0}
   category: 0
   eligibleTypes: 00000000
+  initialProperties: []
+  effects: []
