@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Corpanimente.Content
 {
     [CreateAssetMenu(fileName = "NewCard", menuName = "Corpanimente/Card Data")]
-    public class CardData : ScriptableObject
+    public class CardData : ScriptableObject, ICardDefinition
     {
         public const string IdPattern = "^card_[a-z0-9]+(_[a-z0-9]+)*$";
 
@@ -18,13 +18,20 @@ namespace Corpanimente.Content
         [SerializeField] private Sprite illustration;
         [SerializeField] private CardCategory category;
         [SerializeField] private List<CharacterType> eligibleTypes = new List<CharacterType>();
+        [SerializeField] private List<PropertyEntry> initialProperties = new List<PropertyEntry>();
+        [SerializeField] private List<EffectData> effects = new List<EffectData>();
 
-        public string GetId() => id;
-        public string GetDisplayName() => displayName;
-        public string GetDescription() => description;
-        public Sprite GetIllustration() => illustration;
-        public CardCategory GetCategory() => category;
-        public IReadOnlyList<CharacterType> GetEligibleTypes() => eligibleTypes;
+        public string Id => id;
+        public string DisplayName => displayName;
+        public string Description => description;
+        public Sprite Illustration => illustration;
+        public CardCategory Category => category;
+
+        // Built on every read, so an edit in the Inspector is never hidden by a stale copy.
+        public CardProperties InitialProperties =>
+            new CardProperties(initialProperties.Select(entry => (entry.Key, entry.Value)));
+
+        public IReadOnlyList<IEffectDefinition> Effects => effects;
 
         public bool CanBeUsedBy(CharacterType type) => eligibleTypes.Contains(type);
 
