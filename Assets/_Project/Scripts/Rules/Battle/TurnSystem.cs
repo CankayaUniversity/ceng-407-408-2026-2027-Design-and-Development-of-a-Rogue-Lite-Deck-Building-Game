@@ -1,3 +1,5 @@
+using System;
+
 namespace Corpanimente.Rules.Battle
 {
     /// <summary>Counts turns and holds the turn state of one battle.</summary>
@@ -38,10 +40,11 @@ namespace Corpanimente.Rules.Battle
 
         internal void CompleteTurn()
         {
-            // Only a turn in progress can finish; while waiting or stopped there is none.
-            if (State != TurnState.Running && State != TurnState.PauseRequested)
+            // BattleSystem calls this, not the player. A call while waiting or stopped
+            // is a bug in our code (for example TurnClock ignored the pause), so it must not pass silently.
+            if (State == TurnState.WaitingBetweenTurns || State == TurnState.Stopped)
             {
-                return;
+                throw new InvalidOperationException($"CompleteTurn cannot be called while the turn state is {State}.");
             }
 
             TurnIndex++;

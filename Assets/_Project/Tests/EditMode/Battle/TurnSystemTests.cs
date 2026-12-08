@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using Corpanimente.Rules.Battle;
 
@@ -85,14 +86,26 @@ namespace Corpanimente.Tests.Battle
         }
 
         [Test]
-        public void CompleteTurn_WhileWaiting_DoesNothing()
+        public void CompleteTurn_WhileWaiting_Throws()
         {
             var turns = CreateWaiting();
 
-            turns.CompleteTurn();
+            Assert.Throws<InvalidOperationException>(() => turns.CompleteTurn());
 
             Assert.AreEqual(TurnState.WaitingBetweenTurns, turns.State);
             Assert.AreEqual(1, turns.TurnIndex);
+        }
+
+        [Test]
+        public void CompleteTurn_AfterStop_Throws()
+        {
+            var turns = new TurnSystem();
+            turns.Stop();
+
+            Assert.Throws<InvalidOperationException>(() => turns.CompleteTurn());
+
+            Assert.AreEqual(TurnState.Stopped, turns.State);
+            Assert.AreEqual(0, turns.TurnIndex);
         }
 
         [Test]
@@ -127,14 +140,23 @@ namespace Corpanimente.Tests.Battle
         }
 
         [Test]
-        public void AfterStop_OtherCalls_ChangeNothing()
+        public void Stop_WhileWaiting_Stops()
+        {
+            var turns = CreateWaiting();
+
+            turns.Stop();
+
+            Assert.AreEqual(TurnState.Stopped, turns.State);
+        }
+
+        [Test]
+        public void AfterStop_PauseAndResume_ChangeNothing()
         {
             var turns = new TurnSystem();
             turns.Stop();
 
             turns.RequestPause();
             turns.Resume();
-            turns.CompleteTurn();
 
             Assert.AreEqual(TurnState.Stopped, turns.State);
             Assert.AreEqual(0, turns.TurnIndex);
