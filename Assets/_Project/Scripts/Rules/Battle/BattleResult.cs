@@ -1,7 +1,7 @@
 namespace Corpanimente.Rules.Battle
 {
-
-    // do not reorder or renumber these values.
+    // Do not reorder or renumber these values.
+    /// <summary>How a battle ended.</summary>
     public enum BattleResult
     {
         Victory = 0,

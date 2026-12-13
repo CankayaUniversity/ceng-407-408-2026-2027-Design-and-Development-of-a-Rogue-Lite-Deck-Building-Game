@@ -2,6 +2,7 @@ using System;
 
 namespace Corpanimente.Rules.Battle
 {
+    /// <summary>The answer to a battle command request: accepted, or rejected with a reason.</summary>
     public sealed class CommandResult
     {
         public bool Accepted { get; }

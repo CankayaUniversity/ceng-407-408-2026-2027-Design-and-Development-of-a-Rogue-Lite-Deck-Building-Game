@@ -1,6 +1,7 @@
 namespace Corpanimente.Rules.Battle
 {
-    // do not reorder or renumber these values.
+    // Do not reorder or renumber these values.
+    /// <summary>Why a battle command was rejected; None for an accepted command.</summary>
     public enum RejectReason
     {
         None = 0,
@@ -11,7 +12,6 @@ namespace Corpanimente.Rules.Battle
         SlotOccupied = 5,
         SlotTypeMismatch = 6,
         NotEnoughEmptySlots = 7,
-        PileEmpty = 8,
-
+        PileEmpty = 8
     }
 }
