@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Corpanimente.Rules.Core
 {
+    /// <summary>IRandom that repeats the same sequence for the same seed.</summary>
     public sealed class SeededRandom : IRandom
     {
         private readonly Random random;

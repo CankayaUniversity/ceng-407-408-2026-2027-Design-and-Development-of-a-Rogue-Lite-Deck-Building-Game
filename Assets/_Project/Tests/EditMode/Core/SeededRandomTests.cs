@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Corpanimente.Rules.Core;
 
-namespace Corpanimente.Tests.EditMode.Core
+namespace Corpanimente.Tests.Core
 {
     public class SeededRandomTests
     {
