@@ -63,3 +63,6 @@ $RECYCLE.BIN/
 # Unity crash/system reports
 sysinfo.txt
 crashlytics-build.properties
+
+# Scene template preferences; created by the New Scene dialog, not needed by the project
+/ProjectSettings/SceneTemplateSettings.json
