@@ -220,5 +220,104 @@ namespace Corpanimente.Tests.Slots
         {
             Assert.Throws<ArgumentNullException>(() => area.TryRemove(null));
         }
+
+        [Test]
+        public void TryChangeCapacity_Increase_AddsEmptySlotsOfThatType()
+        {
+            bool changed = area.TryChangeCapacity(SlotType.Defense, 2);
+
+            Assert.IsTrue(changed);
+            Assert.AreEqual(5, area.GetCapacity(SlotType.Defense));
+            Assert.AreEqual(5, area.CountEmpty(SlotType.Defense));
+            Assert.AreEqual(3, area.GetCapacity(SlotType.Attack));
+        }
+
+        [Test]
+        public void TryChangeCapacity_Increase_KeepsSlotsGroupedByType()
+        {
+            var small = new SlotArea(1, 1, 1);
+
+            small.TryChangeCapacity(SlotType.Attack, 1);
+
+            var expected = new[] { SlotType.Attack, SlotType.Attack, SlotType.Defense, SlotType.Functional };
+            CollectionAssert.AreEqual(expected, small.Slots.Select(slot => slot.Type).ToArray());
+        }
+
+        [Test]
+        public void TryChangeCapacity_IncreaseFromZero_KeepsGroupOrder()
+        {
+            var noDefense = new SlotArea(1, 0, 1);
+
+            noDefense.TryChangeCapacity(SlotType.Defense, 1);
+
+            var expected = new[] { SlotType.Attack, SlotType.Defense, SlotType.Functional };
+            CollectionAssert.AreEqual(expected, noDefense.Slots.Select(slot => slot.Type).ToArray());
+        }
+
+        [Test]
+        public void TryChangeCapacity_Decrease_RemovesLastEmptySlot()
+        {
+            var first = GetSlot(area, SlotType.Attack, 0);
+            var last = GetSlot(area, SlotType.Attack, 2);
+            area.TryPlace(CreateCard(CardCategory.Attack), last);
+
+            bool changed = area.TryChangeCapacity(SlotType.Attack, -1);
+
+            Assert.IsTrue(changed);
+            var remaining = area.Slots.Where(slot => slot.Type == SlotType.Attack).ToArray();
+            CollectionAssert.AreEqual(new[] { first, last }, remaining);
+        }
+
+        [Test]
+        public void TryChangeCapacity_RemoveAllEmptySlots_KeepsOccupiedSlot()
+        {
+            var card = CreateCard(CardCategory.Attack);
+            var slot = GetSlot(area, SlotType.Attack);
+            area.TryPlace(card, slot);
+
+            bool changed = area.TryChangeCapacity(SlotType.Attack, -2);
+
+            Assert.IsTrue(changed);
+            Assert.AreEqual(1, area.GetCapacity(SlotType.Attack));
+            Assert.AreSame(card, slot.Occupant);
+        }
+
+        [Test]
+        public void TryChangeCapacity_NotEnoughEmptySlots_ReturnsFalseAndChangesNothing()
+        {
+            var card = CreateCard(CardCategory.Attack);
+            var slot = GetSlot(area, SlotType.Attack);
+            area.TryPlace(card, slot);
+            var before = area.Slots.ToArray();
+
+            bool changed = area.TryChangeCapacity(SlotType.Attack, -3);
+
+            Assert.IsFalse(changed);
+            CollectionAssert.AreEqual(before, area.Slots.ToArray());
+            Assert.AreSame(card, slot.Occupant);
+        }
+
+        [TestCase(-4)]
+        [TestCase(int.MinValue)]
+        public void TryChangeCapacity_BelowZero_ReturnsFalse(int delta)
+        {
+            Assert.IsFalse(area.TryChangeCapacity(SlotType.Attack, delta));
+            Assert.AreEqual(3, area.GetCapacity(SlotType.Attack));
+        }
+
+        [Test]
+        public void TryChangeCapacity_Zero_ReturnsTrueAndChangesNothing()
+        {
+            var before = area.Slots.ToArray();
+
+            Assert.IsTrue(area.TryChangeCapacity(SlotType.Attack, 0));
+            CollectionAssert.AreEqual(before, area.Slots.ToArray());
+        }
+
+        [Test]
+        public void TryChangeCapacity_UndefinedType_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => area.TryChangeCapacity((SlotType)99, 1));
+        }
     }
 }

@@ -92,6 +92,45 @@ namespace Corpanimente.Rules.Slots
             return card;
         }
 
+        // Occupied slots are never removed. Returns false if too few slots are empty.
+        internal bool TryChangeCapacity(SlotType type, int delta)
+        {
+            if (!Enum.IsDefined(typeof(SlotType), type))
+            {
+                throw new ArgumentOutOfRangeException(nameof(type), "Unknown slot type.");
+            }
+
+            if (delta < 0 && CountEmpty(type) + delta < 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < delta; i++)
+            {
+                InsertSlot(type);
+            }
+
+            for (int i = 0; i > delta; i--)
+            {
+                RemoveLastEmptySlot(type);
+            }
+
+            return true;
+        }
+
+        // Keeps the list grouped by type, even if the type has no slots yet.
+        private void InsertSlot(SlotType type)
+        {
+            int lastIndex = slots.FindLastIndex(slot => slot.Type <= type);
+            slots.Insert(lastIndex + 1, new CardSlot(type));
+        }
+
+        private void RemoveLastEmptySlot(SlotType type)
+        {
+            int index = slots.FindLastIndex(slot => slot.Type == type && slot.IsEmpty);
+            slots.RemoveAt(index);
+        }
+
         private void AddSlots(SlotType type, int count)
         {
             for (int i = 0; i < count; i++)
