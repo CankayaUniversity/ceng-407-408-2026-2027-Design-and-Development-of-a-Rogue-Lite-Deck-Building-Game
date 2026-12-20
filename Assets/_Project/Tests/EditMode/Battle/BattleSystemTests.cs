@@ -433,6 +433,190 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(1, later.ApplyCount);
         }
 
+        // ---------------------------------------------------------------- pause and resume
+
+        [Test]
+        public void RequestPause_RunningTurn_StateIsPauseRequested()
+        {
+            BattleSystem battle = CreateStartedBattle();
+
+            battle.RequestPause();
+
+            Assert.AreEqual(TurnState.PauseRequested, battle.Turns.State);
+        }
+
+        [Test]
+        public void RequestPause_RunningTurn_RaisesTurnStateChanged()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var raised = new List<TurnState>();
+            battle.Events.TurnStateChanged += state => raised.Add(state);
+
+            battle.RequestPause();
+
+            CollectionAssert.AreEqual(new[] { TurnState.PauseRequested }, raised);
+        }
+
+        [Test]
+        public void RequestPause_BeforeStart_ChangesNothing()
+        {
+            var battle = new BattleSystem(CreateSetup());
+            int raisedCount = 0;
+            battle.Events.TurnStateChanged += _ => raisedCount++;
+
+            battle.RequestPause();
+
+            Assert.AreEqual(TurnState.Running, battle.Turns.State);
+            Assert.AreEqual(0, raisedCount);
+        }
+
+        [Test]
+        public void RequestPause_AlreadyRequested_RaisesNothing()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            battle.RequestPause();
+            int raisedCount = 0;
+            battle.Events.TurnStateChanged += _ => raisedCount++;
+
+            battle.RequestPause();
+
+            Assert.AreEqual(TurnState.PauseRequested, battle.Turns.State);
+            Assert.AreEqual(0, raisedCount);
+        }
+
+        [Test]
+        public void ResolveTurn_PauseRequested_WaitsBetweenTurns()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            battle.RequestPause();
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(TurnState.WaitingBetweenTurns, battle.Turns.State);
+            Assert.AreEqual(1, battle.Turns.TurnIndex);
+        }
+
+        [Test]
+        public void ResolveTurn_PauseRequested_RaisesTurnStateChanged()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            battle.RequestPause();
+            var raised = new List<TurnState>();
+            battle.Events.TurnStateChanged += state => raised.Add(state);
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { TurnState.WaitingBetweenTurns }, raised);
+        }
+
+        [Test]
+        public void ResolveTurn_RunningTurn_RaisesNoTurnStateChanged()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            int raisedCount = 0;
+            battle.Events.TurnStateChanged += _ => raisedCount++;
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(0, raisedCount);
+        }
+
+        [Test]
+        public void ResolveTurn_WaitingBetweenTurns_ThrowsAndChangesNothing()
+        {
+            BattleSystem battle = CreateWaitingBattle();
+
+            Assert.Throws<InvalidOperationException>(() => battle.ResolveTurn());
+            Assert.AreEqual(TurnState.WaitingBetweenTurns, battle.Turns.State);
+            Assert.AreEqual(1, battle.Turns.TurnIndex);
+        }
+
+        [Test]
+        public void Resume_WaitingBetweenTurns_TurnRunsAgain()
+        {
+            BattleSystem battle = CreateWaitingBattle();
+
+            battle.Resume();
+
+            Assert.AreEqual(TurnState.Running, battle.Turns.State);
+        }
+
+        [Test]
+        public void Resume_WaitingBetweenTurns_RaisesTurnStateChanged()
+        {
+            BattleSystem battle = CreateWaitingBattle();
+            var raised = new List<TurnState>();
+            battle.Events.TurnStateChanged += state => raised.Add(state);
+
+            battle.Resume();
+
+            CollectionAssert.AreEqual(new[] { TurnState.Running }, raised);
+        }
+
+        [Test]
+        public void Resume_PauseRequested_WithdrawsRequest()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            battle.RequestPause();
+
+            battle.Resume();
+
+            Assert.AreEqual(TurnState.Running, battle.Turns.State);
+        }
+
+        // ---------------------------------------------------------------- request while waiting
+
+        [Test]
+        public void Request_WhileWaitingBetweenTurns_AppliedImmediately()
+        {
+            BattleSystem battle = CreateWaitingBattle();
+            var command = new FakeBattleCommand();
+
+            CommandResult result = battle.Request(command);
+
+            Assert.IsTrue(result.Accepted);
+            Assert.AreEqual(1, command.ApplyCount);
+        }
+
+        [Test]
+        public void Request_WhileWaitingBetweenTurns_InvalidCommandIsNotApplied()
+        {
+            BattleSystem battle = CreateWaitingBattle();
+            var command = new FakeBattleCommand { NextResult = CommandResult.Reject(RejectReason.SlotOccupied) };
+
+            battle.Request(command);
+
+            Assert.AreEqual(0, command.ApplyCount);
+        }
+
+        [Test]
+        public void Request_WhileWaitingBetweenTurns_NotAppliedAgainAfterResume()
+        {
+            BattleSystem battle = CreateWaitingBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+
+            battle.Resume();
+            battle.ResolveTurn();
+
+            Assert.AreEqual(1, command.ApplyCount);
+        }
+
+        [Test]
+        public void Request_WhilePauseRequested_WaitsForResolveTurn()
+        {
+            // A pause is not instant: the current turn is still running.
+            BattleSystem battle = CreateStartedBattle();
+            battle.RequestPause();
+            var command = new FakeBattleCommand();
+
+            battle.Request(command);
+            Assert.AreEqual(0, command.ApplyCount);
+
+            battle.ResolveTurn();
+            Assert.AreEqual(1, command.ApplyCount);
+        }
+
         // ---------------------------------------------------------------- helpers
 
         // Slots 1/2/3 so that a swapped number is visible; hand limits 2/2/5.
@@ -450,6 +634,15 @@ namespace Corpanimente.Tests.Battle
         {
             var battle = new BattleSystem(CreateSetup());
             battle.Start();
+            return battle;
+        }
+
+        // Started, pause requested and one turn resolved: the battle waits between turns.
+        private BattleSystem CreateWaitingBattle()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            battle.RequestPause();
+            battle.ResolveTurn();
             return battle;
         }
 

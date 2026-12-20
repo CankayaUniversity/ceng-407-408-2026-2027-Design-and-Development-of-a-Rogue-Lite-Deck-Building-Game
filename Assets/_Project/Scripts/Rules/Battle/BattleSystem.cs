@@ -82,9 +82,37 @@ namespace Corpanimente.Rules.Battle
                 return ReportRejection(result);
             }
 
+            if (Turns.State == TurnState.WaitingBetweenTurns)
+            {
+                // No turn is running, so there is no boundary to wait for.
+                command.Apply(this);
+                return result;
+            }
+
             // A turn is running: the command waits and is applied at the turn boundary.
             pendingCommands.Add(command);
             return result;
+        }
+
+        public void RequestPause()
+        {
+            // The pause button can be pressed at any time; outside an active battle it does nothing.
+            if (Status != BattleStatus.Active)
+            {
+                return;
+            }
+
+            ChangeTurnState(Turns.RequestPause);
+        }
+
+        public void Resume()
+        {
+            if (Status != BattleStatus.Active)
+            {
+                return;
+            }
+
+            ChangeTurnState(Turns.Resume);
         }
 
         public void ResolveTurn()
@@ -103,7 +131,19 @@ namespace Corpanimente.Rules.Battle
             }
 
             ApplyPendingCommands();
-            Turns.CompleteTurn();
+            ChangeTurnState(Turns.CompleteTurn);
+        }
+
+        // TurnSystem raises no events, so the state is compared before and after the change.
+        private void ChangeTurnState(Action change)
+        {
+            TurnState before = Turns.State;
+            change();
+
+            if (Turns.State != before)
+            {
+                Events.RaiseTurnStateChanged(Turns.State);
+            }
         }
 
         private void ApplyPendingCommands()
