@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using Corpanimente.Rules.Cards;
+using Corpanimente.Rules.Characters;
+using Corpanimente.Rules.Decks;
+using Corpanimente.Rules.Slots;
+
+namespace Corpanimente.Rules.Battle
+{
+    /// <summary>The single entry point for everything that changes a battle.</summary>
+    public sealed class BattleSystem
+    {
+        // Accepted commands that wait for the turn boundary, in the order they were requested.
+        private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
+
+        public BattleStatus Status { get; private set; }
+        public TurnSystem Turns { get; }
+        public SlotArea Slots { get; }
+        public PlayerHand Hand { get; }
+        public DrawPile DrawPile { get; }
+        public DiscardPile DiscardPile { get; }
+        public IReadOnlyList<Character> Characters { get; }
+        public BattleEvents Events { get; }
+
+        public BattleSystem(BattleSetup setup)
+        {
+            if (setup == null)
+            {
+                throw new ArgumentNullException(nameof(setup));
+            }
+
+            // Every starting card is checked before anything is built.
+            CheckOwners(setup);
+
+            // BattleSetup already holds read-only copies, so the list can be shared.
+            Characters = setup.Characters;
+
+            // SlotArea and PlayerHand check their own numbers in their constructors.
+            Slots = new SlotArea(setup.AttackSlots, setup.DefenseSlots, setup.FunctionalSlots);
+            Hand = new PlayerHand(setup.AttackHandLimit, setup.DefenseHandLimit, setup.FunctionalHandLimit);
+            foreach (CardInstance card in setup.StartingHand)
+            {
+                Hand.Add(card);
+            }
+
+            DrawPile = new DrawPile();
+            DrawPile.Receive(setup.StartingDrawPile);
+            DiscardPile = new DiscardPile();
+
+            Turns = new TurnSystem();
+            Events = new BattleEvents();
+            Status = BattleStatus.NotStarted;
+        }
+
+        public void Start()
+        {
+            // Start is called once by the code that builds the battle, not by the player.
+            if (Status != BattleStatus.NotStarted)
+            {
+                throw new InvalidOperationException($"Start cannot be called while the battle is {Status}.");
+            }
+
+            Status = BattleStatus.Active;
+        }
+
+        public CommandResult Request(IBattleCommand command)
+        {
+            if (command == null)
+            {
+                throw new ArgumentNullException(nameof(command));
+            }
+
+            if (Status != BattleStatus.Active)
+            {
+                return ReportRejection(CommandResult.Reject(RejectReason.BattleNotActive));
+            }
+
+            // The command is checked at once, so the player gets an answer at once.
+            CommandResult result = command.Validate(this);
+            if (!result.Accepted)
+            {
+                return ReportRejection(result);
+            }
+
+            if (Turns.State == TurnState.WaitingBetweenTurns)
+            {
+                // No turn is running, so there is no boundary to wait for.
+                command.Apply(this);
+                return result;
+            }
+
+            // A turn is running: the command waits and is applied at the turn boundary.
+            pendingCommands.Add(command);
+            return result;
+        }
+
+        public void RequestPause()
+        {
+            // The pause button can be pressed at any time; outside an active battle it does nothing.
+            if (Status != BattleStatus.Active)
+            {
+                return;
+            }
+
+            ChangeTurnState(Turns.RequestPause);
+        }
+
+        public void Resume()
+        {
+            if (Status != BattleStatus.Active)
+            {
+                return;
+            }
+
+            ChangeTurnState(Turns.Resume);
+        }
+
+        public void ResolveTurn()
+        {
+            // TurnClock calls this, not the player. A call at the wrong time is a bug in our code,
+            // so it fails before anything changes.
+            if (Status != BattleStatus.Active)
+            {
+                throw new InvalidOperationException($"ResolveTurn cannot be called while the battle is {Status}.");
+            }
+
+            if (Turns.State == TurnState.WaitingBetweenTurns || Turns.State == TurnState.Stopped)
+            {
+                throw new InvalidOperationException(
+                    $"ResolveTurn cannot be called while the turn state is {Turns.State}.");
+            }
+
+            ApplyPendingCommands();
+            ChangeTurnState(Turns.CompleteTurn);
+        }
+
+        // TurnSystem raises no events, so the state is compared before and after the change.
+        private void ChangeTurnState(Action change)
+        {
+            TurnState before = Turns.State;
+            change();
+
+            if (Turns.State != before)
+            {
+                Events.RaiseTurnStateChanged(Turns.State);
+            }
+        }
+
+        private void ApplyPendingCommands()
+        {
+            // Work on a copy: a command requested while this turn is resolved (for example from an
+            // event handler) waits for the next turn.
+            IBattleCommand[] commands = pendingCommands.ToArray();
+            pendingCommands.Clear();
+
+            foreach (IBattleCommand command in commands)
+            {
+                // The battle may have changed since the request, so the command is checked again.
+                CommandResult result = command.Validate(this);
+                if (result.Accepted)
+                {
+                    command.Apply(this);
+                }
+                else
+                {
+                    Events.RaiseCommandRejected(result);
+                }
+            }
+        }
+
+        private CommandResult ReportRejection(CommandResult result)
+        {
+            Events.RaiseCommandRejected(result);
+            return result;
+        }
+
+        private static void CheckOwners(BattleSetup setup)
+        {
+            foreach (CardInstance card in setup.StartingHand)
+            {
+                CheckOwner(card, setup.Characters);
+            }
+
+            foreach (FunctionalCard card in setup.StartingDrawPile)
+            {
+                CheckOwner(card, setup.Characters);
+            }
+        }
+
+        private static void CheckOwner(CardInstance card, IReadOnlyList<Character> characters)
+        {
+            foreach (Character character in characters)
+            {
+                if (ReferenceEquals(card.Owner, character))
+                {
+                    return;
+                }
+            }
+
+            throw new ArgumentException(
+                $"The owner of card {card.InstanceId} is not one of the battle characters.", "setup");
+        }
+    }
+}
