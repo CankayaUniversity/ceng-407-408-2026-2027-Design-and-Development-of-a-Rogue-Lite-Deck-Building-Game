@@ -1,0 +1,44 @@
+using System;
+
+namespace Corpanimente.Rules.Battle
+{
+    /// <summary>Everything that happened in one battle, as C# events. Views only subscribe.</summary>
+    public sealed class BattleEvents
+    {
+        public event Action<CommandResult> CommandRejected;
+        public event Action<TurnState> TurnStateChanged;
+        public event Action<BattleResult> BattleEnded;
+
+        // Only the rules layer creates the events object of a battle (BattleSystem does).
+        internal BattleEvents()
+        {
+        }
+
+        // A C# event can only be raised inside its own class. These methods let BattleSystem raise
+        // the events; they are internal, so views can subscribe but cannot raise.
+        internal void RaiseCommandRejected(CommandResult result)
+        {
+            if (result == null)
+            {
+                throw new ArgumentNullException(nameof(result));
+            }
+
+            if (result.Accepted)
+            {
+                throw new ArgumentException("Only a rejected result can be reported as rejected.", nameof(result));
+            }
+
+            CommandRejected?.Invoke(result);
+        }
+
+        internal void RaiseTurnStateChanged(TurnState state)
+        {
+            TurnStateChanged?.Invoke(state);
+        }
+
+        internal void RaiseBattleEnded(BattleResult result)
+        {
+            BattleEnded?.Invoke(result);
+        }
+    }
+}
