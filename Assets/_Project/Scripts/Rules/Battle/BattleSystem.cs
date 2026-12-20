@@ -87,6 +87,47 @@ namespace Corpanimente.Rules.Battle
             return result;
         }
 
+        public void ResolveTurn()
+        {
+            // TurnClock calls this, not the player. A call at the wrong time is a bug in our code,
+            // so it fails before anything changes.
+            if (Status != BattleStatus.Active)
+            {
+                throw new InvalidOperationException($"ResolveTurn cannot be called while the battle is {Status}.");
+            }
+
+            if (Turns.State == TurnState.WaitingBetweenTurns || Turns.State == TurnState.Stopped)
+            {
+                throw new InvalidOperationException(
+                    $"ResolveTurn cannot be called while the turn state is {Turns.State}.");
+            }
+
+            ApplyPendingCommands();
+            Turns.CompleteTurn();
+        }
+
+        private void ApplyPendingCommands()
+        {
+            // Work on a copy: a command requested while this turn is resolved (for example from an
+            // event handler) waits for the next turn.
+            IBattleCommand[] commands = pendingCommands.ToArray();
+            pendingCommands.Clear();
+
+            foreach (IBattleCommand command in commands)
+            {
+                // The battle may have changed since the request, so the command is checked again.
+                CommandResult result = command.Validate(this);
+                if (result.Accepted)
+                {
+                    command.Apply(this);
+                }
+                else
+                {
+                    Events.RaiseCommandRejected(result);
+                }
+            }
+        }
+
         private CommandResult ReportRejection(CommandResult result)
         {
             Events.RaiseCommandRejected(result);

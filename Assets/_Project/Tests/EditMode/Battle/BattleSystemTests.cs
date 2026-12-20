@@ -270,6 +270,169 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(0, command.ApplyCount);
         }
 
+        // ---------------------------------------------------------------- resolve turn
+
+        [Test]
+        public void ResolveTurn_BeforeStart_Throws()
+        {
+            var battle = new BattleSystem(CreateSetup());
+
+            Assert.Throws<InvalidOperationException>(() => battle.ResolveTurn());
+        }
+
+        [Test]
+        public void ResolveTurn_TurnStopped_ThrowsAndAppliesNothing()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+            // Only the battle end (a later step) stops the turns; the test stops them directly.
+            battle.Turns.Stop();
+
+            Assert.Throws<InvalidOperationException>(() => battle.ResolveTurn());
+            Assert.AreEqual(0, command.ApplyCount);
+        }
+
+        [Test]
+        public void ResolveTurn_RunningTurn_CompletesTurn()
+        {
+            BattleSystem battle = CreateStartedBattle();
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(1, battle.Turns.TurnIndex);
+            Assert.AreEqual(TurnState.Running, battle.Turns.State);
+        }
+
+        [Test]
+        public void ResolveTurn_QueuedCommand_IsApplied()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(1, command.ApplyCount);
+        }
+
+        [Test]
+        public void ResolveTurn_QueuedCommand_IsValidatedAgain()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(2, command.ValidateCount);
+        }
+
+        [Test]
+        public void ResolveTurn_QueuedCommands_AppliedInRequestOrder()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var applied = new List<FakeBattleCommand>();
+            var first = new FakeBattleCommand();
+            var second = new FakeBattleCommand();
+            first.OnApply = _ => applied.Add(first);
+            second.OnApply = _ => applied.Add(second);
+            battle.Request(first);
+            battle.Request(second);
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { first, second }, applied);
+        }
+
+        [Test]
+        public void ResolveTurn_QueuedCommands_AppliedBeforeTurnCompletes()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            int turnIndexDuringApply = -1;
+            var command = new FakeBattleCommand { OnApply = b => turnIndexDuringApply = b.Turns.TurnIndex };
+            battle.Request(command);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(0, turnIndexDuringApply);
+        }
+
+        [Test]
+        public void ResolveTurn_CommandNoLongerValid_IsNotApplied()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+            command.NextResult = CommandResult.Reject(RejectReason.SlotOccupied);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(0, command.ApplyCount);
+        }
+
+        [Test]
+        public void ResolveTurn_CommandNoLongerValid_RaisesCommandRejected()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+            command.NextResult = CommandResult.Reject(RejectReason.SlotOccupied);
+            CommandResult raised = null;
+            battle.Events.CommandRejected += rejected => raised = rejected;
+
+            battle.ResolveTurn();
+
+            Assert.AreSame(command.NextResult, raised);
+        }
+
+        [Test]
+        public void ResolveTurn_OneCommandNoLongerValid_OthersStillApplied()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var first = new FakeBattleCommand();
+            var invalid = new FakeBattleCommand();
+            var last = new FakeBattleCommand();
+            battle.Request(first);
+            battle.Request(invalid);
+            battle.Request(last);
+            invalid.NextResult = CommandResult.Reject(RejectReason.SlotOccupied);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(1, first.ApplyCount);
+            Assert.AreEqual(0, invalid.ApplyCount);
+            Assert.AreEqual(1, last.ApplyCount);
+        }
+
+        [Test]
+        public void ResolveTurn_CalledAgain_DoesNotApplySameCommandTwice()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+            battle.Request(command);
+
+            battle.ResolveTurn();
+            battle.ResolveTurn();
+
+            Assert.AreEqual(1, command.ApplyCount);
+        }
+
+        [Test]
+        public void ResolveTurn_CommandRequestedDuringResolution_WaitsForNextTurn()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var later = new FakeBattleCommand();
+            var first = new FakeBattleCommand { OnApply = b => b.Request(later) };
+            battle.Request(first);
+
+            battle.ResolveTurn();
+            Assert.AreEqual(0, later.ApplyCount);
+
+            battle.ResolveTurn();
+            Assert.AreEqual(1, later.ApplyCount);
+        }
+
         // ---------------------------------------------------------------- helpers
 
         // Slots 1/2/3 so that a swapped number is visible; hand limits 2/2/5.

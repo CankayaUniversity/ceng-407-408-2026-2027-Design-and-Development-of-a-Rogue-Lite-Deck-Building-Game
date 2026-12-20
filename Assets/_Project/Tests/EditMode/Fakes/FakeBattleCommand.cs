@@ -1,3 +1,4 @@
+using System;
 using Corpanimente.Rules.Battle;
 
 namespace Corpanimente.Tests.Fakes
@@ -10,6 +11,9 @@ namespace Corpanimente.Tests.Fakes
         public int ValidateCount { get; private set; }
         public int ApplyCount { get; private set; }
 
+        // Optional: runs inside Apply, so a test can see the battle at that moment or act on it.
+        public Action<BattleSystem> OnApply { get; set; }
+
         public CommandResult Validate(BattleSystem battle)
         {
             ValidateCount++;
@@ -19,6 +23,7 @@ namespace Corpanimente.Tests.Fakes
         public void Apply(BattleSystem battle)
         {
             ApplyCount++;
+            OnApply?.Invoke(battle);
         }
     }
 }
