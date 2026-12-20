@@ -10,6 +10,9 @@ namespace Corpanimente.Rules.Battle
     /// <summary>The single entry point for everything that changes a battle.</summary>
     public sealed class BattleSystem
     {
+        // Accepted commands that wait for the turn boundary, in the order they were requested.
+        private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
+
         public BattleStatus Status { get; private set; }
         public TurnSystem Turns { get; }
         public SlotArea Slots { get; }
@@ -58,6 +61,36 @@ namespace Corpanimente.Rules.Battle
             }
 
             Status = BattleStatus.Active;
+        }
+
+        public CommandResult Request(IBattleCommand command)
+        {
+            if (command == null)
+            {
+                throw new ArgumentNullException(nameof(command));
+            }
+
+            if (Status != BattleStatus.Active)
+            {
+                return ReportRejection(CommandResult.Reject(RejectReason.BattleNotActive));
+            }
+
+            // The command is checked at once, so the player gets an answer at once.
+            CommandResult result = command.Validate(this);
+            if (!result.Accepted)
+            {
+                return ReportRejection(result);
+            }
+
+            // A turn is running: the command waits and is applied at the turn boundary.
+            pendingCommands.Add(command);
+            return result;
+        }
+
+        private CommandResult ReportRejection(CommandResult result)
+        {
+            Events.RaiseCommandRejected(result);
+            return result;
         }
 
         private static void CheckOwners(BattleSetup setup)

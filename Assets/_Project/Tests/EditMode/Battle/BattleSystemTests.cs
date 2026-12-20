@@ -178,6 +178,98 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(BattleStatus.Active, battle.Status);
         }
 
+        // ---------------------------------------------------------------- request
+
+        [Test]
+        public void Request_NullCommand_Throws()
+        {
+            BattleSystem battle = CreateStartedBattle();
+
+            Assert.Throws<ArgumentNullException>(() => battle.Request(null));
+        }
+
+        [Test]
+        public void Request_BeforeStart_RejectedWithBattleNotActive()
+        {
+            var battle = new BattleSystem(CreateSetup());
+
+            CommandResult result = battle.Request(new FakeBattleCommand());
+
+            Assert.IsFalse(result.Accepted);
+            Assert.AreEqual(RejectReason.BattleNotActive, result.Reason);
+        }
+
+        [Test]
+        public void Request_BeforeStart_CommandIsNotApplied()
+        {
+            var battle = new BattleSystem(CreateSetup());
+            var command = new FakeBattleCommand();
+
+            battle.Request(command);
+
+            Assert.AreEqual(0, command.ApplyCount);
+        }
+
+        [Test]
+        public void Request_BeforeStart_RaisesCommandRejected()
+        {
+            var battle = new BattleSystem(CreateSetup());
+            CommandResult raised = null;
+            battle.Events.CommandRejected += rejected => raised = rejected;
+
+            CommandResult result = battle.Request(new FakeBattleCommand());
+
+            Assert.AreSame(result, raised);
+        }
+
+        [Test]
+        public void Request_ValidateFails_ReturnsValidateResult()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand { NextResult = CommandResult.Reject(RejectReason.SlotOccupied) };
+
+            CommandResult result = battle.Request(command);
+
+            Assert.AreSame(command.NextResult, result);
+        }
+
+        [Test]
+        public void Request_ValidateFails_CommandIsNotApplied()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand { NextResult = CommandResult.Reject(RejectReason.SlotOccupied) };
+
+            battle.Request(command);
+
+            Assert.AreEqual(0, command.ApplyCount);
+        }
+
+        [Test]
+        public void Request_ValidateFails_RaisesCommandRejected()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand { NextResult = CommandResult.Reject(RejectReason.SlotOccupied) };
+            CommandResult raised = null;
+            battle.Events.CommandRejected += rejected => raised = rejected;
+
+            battle.Request(command);
+
+            Assert.AreSame(command.NextResult, raised);
+        }
+
+        [Test]
+        public void Request_ValidCommandWhileTurnRunning_AcceptedButNotAppliedYet()
+        {
+            BattleSystem battle = CreateStartedBattle();
+            var command = new FakeBattleCommand();
+
+            CommandResult result = battle.Request(command);
+
+            Assert.IsTrue(result.Accepted);
+            Assert.AreEqual(1, command.ValidateCount);
+            Assert.AreEqual(0, command.ApplyCount);
+        }
+
         // ---------------------------------------------------------------- helpers
 
         // Slots 1/2/3 so that a swapped number is visible; hand limits 2/2/5.
@@ -189,6 +281,13 @@ namespace Corpanimente.Tests.Battle
         private BattleSetup CreateSetup()
         {
             return CreateSetup(new CardInstance[0], new FunctionalCard[0]);
+        }
+
+        private BattleSystem CreateStartedBattle()
+        {
+            var battle = new BattleSystem(CreateSetup());
+            battle.Start();
+            return battle;
         }
 
         private CardInstance CreateCard(CardCategory category, Character owner)
