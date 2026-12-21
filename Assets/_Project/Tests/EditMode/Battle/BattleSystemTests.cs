@@ -16,6 +16,7 @@ namespace Corpanimente.Tests.Battle
         private Character body;
         private Character mind;
         private CardFactory factory;
+        private FakeEncounterDefinition encounter;
 
         [SetUp]
         public void SetUp()
@@ -24,6 +25,7 @@ namespace Corpanimente.Tests.Battle
             body = new Character(CharacterType.Body, 10);
             mind = new Character(CharacterType.Mind, 10);
             factory = new CardFactory();
+            encounter = new FakeEncounterDefinition("encounter_test", new FakeEnemyDefinition("enemy_test", 20));
         }
 
         // ---------------------------------------------------------------- construction
@@ -73,7 +75,7 @@ namespace Corpanimente.Tests.Battle
         public void Constructor_HandLimits_ComeFromSetup()
         {
             var setup = new BattleSetup(
-                new[] { soul, body, mind }, new SeededRandom(1), 3, 3, 3, 1, 2, 3,
+                new[] { soul, body, mind }, encounter, new SeededRandom(1), 3, 3, 3, 1, 2, 3,
                 new CardInstance[0], new FunctionalCard[0]);
             var battle = new BattleSystem(setup);
 
@@ -617,12 +619,113 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(1, command.ApplyCount);
         }
 
+                // ---------------------------------------------------------------- enemies
+
+        [Test]
+        public void Constructor_Enemies_OnePerDefinitionInOrder()
+        {
+            var first = new FakeEnemyDefinition("enemy_first", 20);
+            var second = new FakeEnemyDefinition("enemy_second", 30);
+            encounter = new FakeEncounterDefinition("encounter_test", first, second);
+
+            var battle = new BattleSystem(CreateSetup());
+
+            Assert.AreEqual(2, battle.Enemies.Count);
+            Assert.AreSame(first, battle.Enemies[0].Definition);
+            Assert.AreSame(second, battle.Enemies[1].Definition);
+        }
+
+        [Test]
+        public void Constructor_Enemies_HaveFullHealthAndNoActionYet()
+        {
+            encounter = new FakeEncounterDefinition(
+                "encounter_test", new FakeEnemyDefinition("enemy_test", 20, CreateAction(2)));
+
+            var battle = new BattleSystem(CreateSetup());
+
+            Assert.AreEqual(20, battle.Enemies[0].Health.Current);
+            Assert.IsNull(battle.Enemies[0].NextAction);
+        }
+
+        [Test]
+        public void Start_Enemies_ChooseFirstActionAndCountdown()
+        {
+            EnemyAction firstAction = CreateAction(2);
+            EnemyAction secondAction = CreateAction(4);
+            encounter = new FakeEncounterDefinition(
+                "encounter_test",
+                new FakeEnemyDefinition("enemy_first", 20, firstAction, CreateAction(1)),
+                new FakeEnemyDefinition("enemy_second", 20, secondAction));
+
+            BattleSystem battle = CreateStartedBattle();
+
+            Assert.AreSame(firstAction, battle.Enemies[0].NextAction);
+            Assert.AreEqual(2, battle.Enemies[0].TurnsUntilAction);
+            Assert.AreSame(secondAction, battle.Enemies[1].NextAction);
+            Assert.AreEqual(4, battle.Enemies[1].TurnsUntilAction);
+        }
+
+        [Test]
+        public void Start_EnemyWithoutActions_HasNoNextAction()
+        {
+            BattleSystem battle = CreateStartedBattle();
+
+            Assert.IsNull(battle.Enemies[0].NextAction);
+            Assert.IsFalse(battle.Enemies[0].AdvanceCountdown());
+        }
+
+        [Test]
+        public void Start_SameDefinitionTwice_CountdownsAreSeparate()
+        {
+            var definition = new FakeEnemyDefinition("enemy_test", 20, CreateAction(3));
+            encounter = new FakeEncounterDefinition("encounter_test", definition, definition);
+            BattleSystem battle = CreateStartedBattle();
+
+            battle.Enemies[0].AdvanceCountdown();
+
+            Assert.AreEqual(2, battle.Enemies[0].TurnsUntilAction);
+            Assert.AreEqual(3, battle.Enemies[1].TurnsUntilAction);
+        }
+
+        [Test]
+        public void ChooseNextAction_SameSeed_GivesSameChoices()
+        {
+            encounter = new FakeEncounterDefinition(
+                "encounter_test",
+                new FakeEnemyDefinition("enemy_test", 20, CreateAction(1), CreateAction(2), CreateAction(3)));
+
+            CollectionAssert.AreEqual(ChooseFiveActions(), ChooseFiveActions());
+        }
+
+        private static EnemyAction CreateAction(int countdownTurns)
+        {
+            return new EnemyAction(new IEffectDefinition[0], countdownTurns);
+        }
+
+        // Every call builds a new battle; CreateSetup always uses the same seed.
+        private List<EnemyAction> ChooseFiveActions()
+        {
+            BattleSetup setup = CreateSetup();
+            var battle = new BattleSystem(setup);
+            battle.Start();
+
+            var actions = new List<EnemyAction>();
+            for (int i = 0; i < 5; i++)
+            {
+                actions.Add(battle.Enemies[0].NextAction);
+                battle.Enemies[0].ChooseNextAction(battle, setup.Random);
+            }
+
+            return actions;
+        }
+
         // ---------------------------------------------------------------- helpers
+        
 
         // Slots 1/2/3 so that a swapped number is visible; hand limits 2/2/5.
         private BattleSetup CreateSetup(IReadOnlyList<CardInstance> hand, IReadOnlyList<FunctionalCard> drawPile)
         {
-            return new BattleSetup(new[] { soul, body, mind }, new SeededRandom(1), 1, 2, 3, 2, 2, 5, hand, drawPile);
+            return new BattleSetup(new[] { soul, body, mind }, encounter, new SeededRandom(1), 1, 2, 3, 2, 2, 5, hand, drawPile);
         }
 
         private BattleSetup CreateSetup()

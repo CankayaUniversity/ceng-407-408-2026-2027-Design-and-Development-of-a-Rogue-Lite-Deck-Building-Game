@@ -5,6 +5,7 @@ using Corpanimente.Rules.Battle;
 using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
 using Corpanimente.Rules.Core;
+using Corpanimente.Rules.Map;
 using Corpanimente.Tests.Fakes;
 
 namespace Corpanimente.Tests.Battle
@@ -14,6 +15,7 @@ namespace Corpanimente.Tests.Battle
         private Character soul;
         private Character body;
         private Character mind;
+        private IEncounterDefinition encounter;
         private IRandom random;
         private CardFactory factory;
 
@@ -23,6 +25,7 @@ namespace Corpanimente.Tests.Battle
             soul = new Character(CharacterType.Soul, 10);
             body = new Character(CharacterType.Body, 10);
             mind = new Character(CharacterType.Mind, 10);
+            encounter = new FakeEncounterDefinition("encounter_test", new FakeEnemyDefinition("enemy_test", 20));
             random = new SeededRandom(1);
             factory = new CardFactory();
         }
@@ -34,7 +37,7 @@ namespace Corpanimente.Tests.Battle
             FunctionalCard functionalCard = CreateFunctionalCard(body);
 
             var setup = new BattleSetup(
-                ThreeCharacters(), random, 1, 2, 3, 4, 5, 6,
+                ThreeCharacters(), encounter, random, 1, 2, 3, 4, 5, 6,
                 new[] { attackCard }, new[] { functionalCard });
 
             Assert.AreEqual(1, setup.AttackSlots);
@@ -43,6 +46,7 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(4, setup.AttackHandLimit);
             Assert.AreEqual(5, setup.DefenseHandLimit);
             Assert.AreEqual(6, setup.FunctionalHandLimit);
+            Assert.AreSame(encounter, setup.Encounter);
             Assert.AreSame(random, setup.Random);
             CollectionAssert.AreEqual(new[] { soul, body, mind }, setup.Characters);
             CollectionAssert.AreEqual(new[] { attackCard }, setup.StartingHand);
@@ -53,6 +57,28 @@ namespace Corpanimente.Tests.Battle
         public void Constructor_NullCharacters_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => Create(null, random, NoHand(), NoDrawPile()));
+        }
+
+        [Test]
+        public void Constructor_NullEncounter_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(() => CreateWithEncounter(null));
+        }
+
+        [Test]
+        public void Constructor_EncounterWithoutEnemies_Throws()
+        {
+            var empty = new FakeEncounterDefinition("encounter_test");
+
+            Assert.Throws<ArgumentException>(() => CreateWithEncounter(empty));
+        }
+
+        [Test]
+        public void Constructor_NullEnemyInEncounter_Throws()
+        {
+            var withNull = new FakeEncounterDefinition("encounter_test", new IEnemyDefinition[] { null });
+
+            Assert.Throws<ArgumentException>(() => CreateWithEncounter(withNull));
         }
 
         [Test]
@@ -151,7 +177,13 @@ namespace Corpanimente.Tests.Battle
             IReadOnlyList<CardInstance> hand,
             IReadOnlyList<FunctionalCard> drawPile)
         {
-            return new BattleSetup(characters, setupRandom, 1, 2, 3, 4, 5, 6, hand, drawPile);
+            return new BattleSetup(characters, encounter, setupRandom, 1, 2, 3, 4, 5, 6, hand, drawPile);
+        }
+
+        private BattleSetup CreateWithEncounter(IEncounterDefinition setupEncounter)
+        {
+            return new BattleSetup(
+                ThreeCharacters(), setupEncounter, random, 1, 2, 3, 4, 5, 6, NoHand(), NoDrawPile());
         }
 
         private Character[] ThreeCharacters()
