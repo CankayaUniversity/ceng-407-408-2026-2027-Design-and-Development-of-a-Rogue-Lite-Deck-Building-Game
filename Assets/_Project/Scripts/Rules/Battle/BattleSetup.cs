@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
 using Corpanimente.Rules.Core;
+using Corpanimente.Rules.Map;
 
 namespace Corpanimente.Rules.Battle
 {
@@ -13,6 +14,7 @@ namespace Corpanimente.Rules.Battle
         private const int CharacterCount = 3;
 
         public IReadOnlyList<Character> Characters { get; }
+        public IEncounterDefinition Encounter { get; }
         public IRandom Random { get; }
         public int AttackSlots { get; }
         public int DefenseSlots { get; }
@@ -25,6 +27,7 @@ namespace Corpanimente.Rules.Battle
 
         public BattleSetup(
             IReadOnlyList<Character> characters,
+            IEncounterDefinition encounter,
             IRandom random,
             int attackSlots,
             int defenseSlots,
@@ -35,6 +38,11 @@ namespace Corpanimente.Rules.Battle
             IReadOnlyList<CardInstance> startingHand,
             IReadOnlyList<FunctionalCard> startingDrawPile)
         {
+            if (encounter == null)
+            {
+                throw new ArgumentNullException(nameof(encounter));
+            }
+
             if (random == null)
             {
                 throw new ArgumentNullException(nameof(random));
@@ -45,9 +53,11 @@ namespace Corpanimente.Rules.Battle
             IReadOnlyList<FunctionalCard> drawPileCopy = CopyWithoutNulls(startingDrawPile, nameof(startingDrawPile));
 
             CheckOneOfEachType(characterCopy);
+            CheckHasEnemies(encounter);
             CheckNoCardInBothLists(handCopy, drawPileCopy);
 
             Characters = characterCopy;
+            Encounter = encounter;
             Random = random;
             AttackSlots = attackSlots;
             DefenseSlots = defenseSlots;
@@ -93,6 +103,14 @@ namespace Corpanimente.Rules.Battle
             {
                 throw new ArgumentException(
                     "A battle needs exactly three characters, one of each type.", nameof(characters));
+            }
+        }
+
+        private static void CheckHasEnemies(IEncounterDefinition encounter)
+        {
+            if (CopyWithoutNulls(encounter.Enemies, nameof(encounter)).Count == 0)
+            {
+                throw new ArgumentException("A battle needs at least one enemy.", nameof(encounter));
             }
         }
 

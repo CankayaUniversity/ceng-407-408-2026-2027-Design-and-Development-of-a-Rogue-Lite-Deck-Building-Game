@@ -16,6 +16,7 @@ namespace Corpanimente.Tests.Battle
         private Character body;
         private Character mind;
         private CardFactory factory;
+        private FakeEncounterDefinition encounter;
 
         [SetUp]
         public void SetUp()
@@ -24,6 +25,7 @@ namespace Corpanimente.Tests.Battle
             body = new Character(CharacterType.Body, 10);
             mind = new Character(CharacterType.Mind, 10);
             factory = new CardFactory();
+            encounter = new FakeEncounterDefinition("encounter_test", new FakeEnemyDefinition("enemy_test", 20));
         }
 
         // ---------------------------------------------------------------- construction
@@ -73,7 +75,7 @@ namespace Corpanimente.Tests.Battle
         public void Constructor_HandLimits_ComeFromSetup()
         {
             var setup = new BattleSetup(
-                new[] { soul, body, mind }, new SeededRandom(1), 3, 3, 3, 1, 2, 3,
+                new[] { soul, body, mind }, encounter, new SeededRandom(1), 3, 3, 3, 1, 2, 3,
                 new CardInstance[0], new FunctionalCard[0]);
             var battle = new BattleSystem(setup);
 
@@ -622,7 +624,7 @@ namespace Corpanimente.Tests.Battle
         // Slots 1/2/3 so that a swapped number is visible; hand limits 2/2/5.
         private BattleSetup CreateSetup(IReadOnlyList<CardInstance> hand, IReadOnlyList<FunctionalCard> drawPile)
         {
-            return new BattleSetup(new[] { soul, body, mind }, new SeededRandom(1), 1, 2, 3, 2, 2, 5, hand, drawPile);
+            return new BattleSetup(new[] { soul, body, mind }, encounter, new SeededRandom(1), 1, 2, 3, 2, 2, 5, hand, drawPile);
         }
 
         private BattleSetup CreateSetup()
