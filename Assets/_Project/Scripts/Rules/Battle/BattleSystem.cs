@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
+using Corpanimente.Rules.Core;
 using Corpanimente.Rules.Decks;
+using Corpanimente.Rules.Map;
 using Corpanimente.Rules.Slots;
 
 namespace Corpanimente.Rules.Battle
@@ -12,6 +14,7 @@ namespace Corpanimente.Rules.Battle
     {
         // Accepted commands that wait for the turn boundary, in the order they were requested.
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
+        private readonly IRandom random;
 
         public BattleStatus Status { get; private set; }
         public TurnSystem Turns { get; }
@@ -20,6 +23,7 @@ namespace Corpanimente.Rules.Battle
         public DrawPile DrawPile { get; }
         public DiscardPile DiscardPile { get; }
         public IReadOnlyList<Character> Characters { get; }
+        public IReadOnlyList<Enemy> Enemies { get; }
         public BattleEvents Events { get; }
 
         public BattleSystem(BattleSetup setup)
@@ -32,8 +36,11 @@ namespace Corpanimente.Rules.Battle
             // Every starting card is checked before anything is built.
             CheckOwners(setup);
 
+            random = setup.Random;
+
             // BattleSetup already holds read-only copies, so the list can be shared.
             Characters = setup.Characters;
+            Enemies = CreateEnemies(setup.Encounter);
 
             // SlotArea and PlayerHand check their own numbers in their constructors.
             Slots = new SlotArea(setup.AttackSlots, setup.DefenseSlots, setup.FunctionalSlots);
@@ -61,6 +68,11 @@ namespace Corpanimente.Rules.Battle
             }
 
             Status = BattleStatus.Active;
+
+            foreach (Enemy enemy in Enemies)
+            {
+                enemy.ChooseNextAction(this, random);
+            }
         }
 
         public CommandResult Request(IBattleCommand command)
@@ -172,6 +184,17 @@ namespace Corpanimente.Rules.Battle
         {
             Events.RaiseCommandRejected(result);
             return result;
+        }
+
+        private static IReadOnlyList<Enemy> CreateEnemies(IEncounterDefinition encounter)
+        {
+            var enemies = new List<Enemy>();
+            foreach (IEnemyDefinition definition in encounter.Enemies)
+            {
+                enemies.Add(new Enemy(definition));
+            }
+
+            return enemies.AsReadOnly();
         }
 
         private static void CheckOwners(BattleSetup setup)
