@@ -619,7 +619,7 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(1, command.ApplyCount);
         }
 
-                // ---------------------------------------------------------------- enemies
+        // ---------------------------------------------------------------- enemies
 
         [Test]
         public void Constructor_Enemies_OnePerDefinitionInOrder()
