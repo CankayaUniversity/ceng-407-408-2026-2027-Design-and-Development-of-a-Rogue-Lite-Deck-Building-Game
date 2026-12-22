@@ -173,6 +173,12 @@ namespace Corpanimente.Rules.Battle
             }
 
             ChangeTurnState(Turns.CompleteTurn);
+            
+            // A listener of TurnStateChanged may have ended the battle.
+            if (Status == BattleStatus.Active)
+            {
+                Events.RaiseTurnResolved(Turns.TurnIndex);
+            }
         }
 
         // A fall outside the step of a turn ends the battle at once.

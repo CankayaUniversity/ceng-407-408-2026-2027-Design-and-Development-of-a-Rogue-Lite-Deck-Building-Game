@@ -189,6 +189,63 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(BattleResult.Victory, battle.Result);
         }
 
+                // ---------------------------------------------------------------- turn resolved
+
+        [Test]
+        public void ResolveTurn_TurnCompletes_RaisesTurnResolvedOncePerTurn()
+        {
+            var raised = new List<int>();
+            battle.Events.TurnResolved += turnIndex => raised.Add(turnIndex);
+
+            battle.ResolveTurn();
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { 1, 2 }, raised);
+        }
+
+        [Test]
+        public void ResolveTurn_PauseRequested_TurnIsWaitingWhenTurnResolvedIsRaised()
+        {
+            TurnState stateWhenRaised = TurnState.Running;
+            battle.Events.TurnResolved += _ => stateWhenRaised = battle.Turns.State;
+            battle.RequestPause();
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(TurnState.WaitingBetweenTurns, stateWhenRaised);
+        }
+
+        [Test]
+        public void ResolveTurn_BattleEnds_DoesNotRaiseTurnResolved()
+        {
+            int raisedCount = 0;
+            battle.Events.TurnResolved += _ => raisedCount++;
+
+            ResolveTurnWith(KillAllEnemies);
+
+            Assert.AreEqual(0, raisedCount);
+        }
+
+        [Test]
+        public void ResolveTurn_ListenerEndsBattle_DoesNotRaiseTurnResolved()
+        {
+            int raisedCount = 0;
+            battle.Events.TurnResolved += _ => raisedCount++;
+            battle.Events.TurnStateChanged += state =>
+            {
+                if (state == TurnState.WaitingBetweenTurns)
+                {
+                    KillAllEnemies();
+                }
+            };
+            battle.RequestPause();
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(0, raisedCount);
+        }
+
         // ---------------------------------------------------------------- after the end
 
         [Test]
