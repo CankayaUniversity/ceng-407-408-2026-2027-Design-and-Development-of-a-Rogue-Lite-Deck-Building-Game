@@ -16,7 +16,13 @@ namespace Corpanimente.Rules.Battle
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
         private readonly IRandom random;
 
+        // True while the step of a turn runs; falls in the step are checked together after it.
+        private bool isResolvingStep;
+
         public BattleStatus Status { get; private set; }
+
+        // Meaningful only when Status is Ended.
+        public BattleResult Result { get; private set; }
         public TurnSystem Turns { get; }
         public SlotArea Slots { get; }
         public PlayerHand Hand { get; }
@@ -69,8 +75,14 @@ namespace Corpanimente.Rules.Battle
 
             Status = BattleStatus.Active;
 
+            foreach (Character character in Characters)
+            {
+                character.Health.Died += HandleDied;
+            }
+
             foreach (Enemy enemy in Enemies)
             {
+                enemy.Health.Died += HandleDied;
                 enemy.ChooseNextAction(this, random);
             }
         }
@@ -142,8 +154,100 @@ namespace Corpanimente.Rules.Battle
                     $"ResolveTurn cannot be called while the turn state is {Turns.State}.");
             }
 
-            ApplyPendingCommands();
+            isResolvingStep = true;
+            try
+            {
+                ApplyPendingCommands();
+            }
+            finally
+            {
+                // Reset even if a command throws; otherwise later falls would be ignored.
+                isResolvingStep = false;
+            }
+
+            CheckOutcome();
+            if (Status == BattleStatus.Ended)
+            {
+                // The turns have stopped, so this turn is not completed.
+                return;
+            }
+
             ChangeTurnState(Turns.CompleteTurn);
+            
+            // A listener of TurnStateChanged may have ended the battle.
+            if (Status == BattleStatus.Active)
+            {
+                Events.RaiseTurnResolved(Turns.TurnIndex);
+            }
+        }
+
+        // A fall outside the step of a turn ends the battle at once.
+        private void HandleDied(Health health)
+        {
+            if (!isResolvingStep)
+            {
+                CheckOutcome();
+            }
+        }
+
+        // Defeat is checked first: if both sides fall in the same step, the result is defeat.
+        private void CheckOutcome()
+        {
+            if (Status != BattleStatus.Active)
+            {
+                return;
+            }
+
+            if (HasFallenCharacter())
+            {
+                End(BattleResult.Defeat);
+            }
+            else if (AllEnemiesHaveFallen())
+            {
+                End(BattleResult.Victory);
+            }
+        }
+
+        // The only place that ends the battle. The state is complete before BattleEnded is raised.
+        private void End(BattleResult result)
+        {
+            Result = result;
+            Status = BattleStatus.Ended;
+
+            // The characters live longer than the battle, so they must not keep it in memory.
+            foreach (Character character in Characters)
+            {
+                character.Health.Died -= HandleDied;
+            }
+
+            ChangeTurnState(Turns.Stop);
+            Events.RaiseBattleEnded(result);
+        }
+
+        private bool HasFallenCharacter()
+        {
+            foreach (Character character in Characters)
+            {
+                if (!character.Health.IsAlive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool AllEnemiesHaveFallen()
+        {
+            foreach (Enemy enemy in Enemies)
+            {
+                if (enemy.Health.IsAlive)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         // TurnSystem raises no events, so the state is compared before and after the change.
