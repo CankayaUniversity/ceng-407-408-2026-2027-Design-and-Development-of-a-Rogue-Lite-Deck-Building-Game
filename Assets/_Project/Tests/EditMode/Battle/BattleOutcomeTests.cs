@@ -125,6 +125,70 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(0, battle.Turns.TurnIndex);
         }
 
+        // ---------------------------------------------------------------- outside ResolveTurn
+
+        [Test]
+        public void CharacterFalls_OutsideResolveTurn_EndsAtOnceWithDefeat()
+        {
+            KillCharacter(1);
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Defeat, battle.Result);
+            Assert.AreEqual(TurnState.Stopped, battle.Turns.State);
+        }
+
+        [Test]
+        public void LastEnemyFalls_OutsideResolveTurn_EndsAtOnceWithVictory()
+        {
+            KillEnemy(0);
+            Assert.AreEqual(BattleStatus.Active, battle.Status);
+
+            KillEnemy(1);
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Victory, battle.Result);
+        }
+
+        [Test]
+        public void Request_WhileWaitingBetweenTurns_FallEndsBattleAtOnce()
+        {
+            battle.RequestPause();
+            battle.ResolveTurn();
+
+            battle.Request(new FakeBattleCommand { OnApply = _ => KillAllEnemies() });
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Victory, battle.Result);
+        }
+
+        [Test]
+        public void CharacterFalls_InsideResolveTurn_BattleIsActiveUntilStepEnds()
+        {
+            BattleStatus statusInsideStep = BattleStatus.NotStarted;
+
+            ResolveTurnWith(() =>
+            {
+                KillCharacter(0);
+                statusInsideStep = battle.Status;
+            });
+
+            Assert.AreEqual(BattleStatus.Active, statusInsideStep);
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+        }
+
+        [Test]
+        public void MoreFalls_AfterEnd_ChangeNothing()
+        {
+            var raised = new List<BattleResult>();
+            battle.Events.BattleEnded += result => raised.Add(result);
+
+            KillAllEnemies();
+            KillCharacter(0);
+            KillCharacter(1);
+
+            CollectionAssert.AreEqual(new[] { BattleResult.Victory }, raised);
+            Assert.AreEqual(BattleResult.Victory, battle.Result);
+        }
+
         // ---------------------------------------------------------------- after the end
 
         [Test]
