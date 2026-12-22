@@ -17,6 +17,9 @@ namespace Corpanimente.Rules.Battle
         private readonly IRandom random;
 
         public BattleStatus Status { get; private set; }
+
+        // Meaningful only when Status is Ended.
+        public BattleResult Result { get; private set; }
         public TurnSystem Turns { get; }
         public SlotArea Slots { get; }
         public PlayerHand Hand { get; }
@@ -143,7 +146,63 @@ namespace Corpanimente.Rules.Battle
             }
 
             ApplyPendingCommands();
+
+            CheckOutcome();
+            if (Status == BattleStatus.Ended)
+            {
+                // The turns have stopped, so this turn is not completed.
+                return;
+            }
+
             ChangeTurnState(Turns.CompleteTurn);
+        }
+
+        // Defeat is checked first: if both sides fall in the same step, the result is defeat.
+        private void CheckOutcome()
+        {
+            if (HasFallenCharacter())
+            {
+                End(BattleResult.Defeat);
+            }
+            else if (AllEnemiesHaveFallen())
+            {
+                End(BattleResult.Victory);
+            }
+        }
+
+        // The only place that ends the battle. The state is complete before BattleEnded is raised.
+        private void End(BattleResult result)
+        {
+            Result = result;
+            Status = BattleStatus.Ended;
+            ChangeTurnState(Turns.Stop);
+            Events.RaiseBattleEnded(result);
+        }
+
+        private bool HasFallenCharacter()
+        {
+            foreach (Character character in Characters)
+            {
+                if (!character.Health.IsAlive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool AllEnemiesHaveFallen()
+        {
+            foreach (Enemy enemy in Enemies)
+            {
+                if (enemy.Health.IsAlive)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         // TurnSystem raises no events, so the state is compared before and after the change.
