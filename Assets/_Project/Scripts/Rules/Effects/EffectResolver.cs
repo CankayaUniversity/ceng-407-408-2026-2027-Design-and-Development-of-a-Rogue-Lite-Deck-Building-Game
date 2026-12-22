@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using Corpanimente.Rules.Cards;
+using Corpanimente.Rules.Characters;
+
+namespace Corpanimente.Rules.Effects
+{
+    /// <summary>Selects a target and applies the registered effect handler.</summary>
+    public sealed class EffectResolver
+    {
+        private readonly Dictionary<EffectKind, IEffectHandler> handlers =
+            new Dictionary<EffectKind, IEffectHandler>();
+
+        private readonly ITargetSelector targetSelector;
+
+        public EffectResolver(
+            IEnumerable<IEffectHandler> handlers,
+            ITargetSelector targetSelector)
+        {
+            if (handlers == null)
+            {
+                throw new ArgumentNullException(nameof(handlers));
+            }
+
+            if (targetSelector == null)
+            {
+                throw new ArgumentNullException(nameof(targetSelector));
+            }
+
+            this.targetSelector = targetSelector;
+
+            foreach (IEffectHandler handler in handlers)
+            {
+                if (handler == null)
+                {
+                    throw new ArgumentException(
+                        "Effect handlers must not contain null.", nameof(handlers));
+                }
+
+                if (this.handlers.ContainsKey(handler.Kind))
+                {
+                    throw new ArgumentException(
+                        $"A handler for {handler.Kind} is already registered.",
+                        nameof(handlers));
+                }
+
+                this.handlers.Add(handler.Kind, handler);
+            }
+        }
+
+        public void Resolve(IEffectDefinition effect, EffectContext context)
+        {
+            if (effect == null)
+            {
+                throw new ArgumentNullException(nameof(effect));
+            }
+
+            if (context == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            if (!handlers.TryGetValue(effect.Kind, out IEffectHandler handler))
+            {
+                throw new InvalidOperationException(
+                    $"No handler is registered for effect kind {effect.Kind}.");
+            }
+
+            Health target = targetSelector.SelectTarget(effect, context);
+
+            if (target == null)
+            {
+                throw new InvalidOperationException(
+                    "The target selector returned no target.");
+            }
+
+            var resolvedContext = new EffectContext(
+                context.Battle,
+                context.Source,
+                context.Owner,
+                target,
+                context.ActivationId);
+
+            handler.Apply(effect, resolvedContext);
+        }
+    }
+}
