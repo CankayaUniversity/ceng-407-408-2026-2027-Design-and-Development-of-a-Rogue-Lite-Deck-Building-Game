@@ -16,7 +16,7 @@ namespace Corpanimente.Rules.Battle
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
         private readonly IRandom random;
 
-        // True while the step of a turn runs; falls in the step are checked together after it.
+        // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
 
         public BattleStatus Status { get; private set; }
@@ -109,7 +109,7 @@ namespace Corpanimente.Rules.Battle
             if (Turns.State == TurnState.WaitingBetweenTurns)
             {
                 // No turn is running, so there is no boundary to wait for.
-                command.Apply(this);
+                RunStep(() => command.Apply(this));
                 return result;
             }
 
@@ -154,24 +154,13 @@ namespace Corpanimente.Rules.Battle
                     $"ResolveTurn cannot be called while the turn state is {Turns.State}.");
             }
 
-            isResolvingStep = true;
-            try
-            {
-                ApplyPendingCommands();
-            }
-            finally
-            {
-                // Reset even if a command throws; otherwise later falls would be ignored.
-                isResolvingStep = false;
-            }
-
-            CheckOutcome();
+            RunStep(ApplyPendingCommands);
             if (Status == BattleStatus.Ended)
             {
                 // The turns have stopped, so this turn is not completed.
                 return;
             }
-
+            
             ChangeTurnState(Turns.CompleteTurn);
             
             // A listener of TurnStateChanged may have ended the battle.
@@ -181,7 +170,25 @@ namespace Corpanimente.Rules.Battle
             }
         }
 
-        // A fall outside the step of a turn ends the battle at once.
+        // A step is a group of changes that counts as one moment: the commands of a turn, or one
+        // command between turns. The outcome is checked once, at the end of the step.
+        private void RunStep(Action step)
+        {
+            isResolvingStep = true;
+            try
+            {
+                step();
+            }
+            finally
+            {
+                // Reset even if a command throws; otherwise later falls would be ignored.
+                isResolvingStep = false;
+            }
+
+            CheckOutcome();
+        }
+
+        // A fall outside a step ends the battle at once.
         private void HandleDied(Health health)
         {
             if (!isResolvingStep)

@@ -189,7 +189,27 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(BattleResult.Victory, battle.Result);
         }
 
-                // ---------------------------------------------------------------- turn resolved
+                [Test]
+        public void Request_BothSidesFallBetweenTurns_EndsWithDefeat()
+        {
+            battle.RequestPause();
+            battle.ResolveTurn();
+
+            // The enemies fall first, so the order inside the command must not matter.
+            battle.Request(new FakeBattleCommand
+            {
+                OnApply = _ =>
+                {
+                    KillAllEnemies();
+                    KillCharacter(0);
+                }
+            });
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Defeat, battle.Result);
+        }
+
+        // ---------------------------------------------------------------- turn resolved
 
         [Test]
         public void ResolveTurn_TurnCompletes_RaisesTurnResolvedOncePerTurn()
