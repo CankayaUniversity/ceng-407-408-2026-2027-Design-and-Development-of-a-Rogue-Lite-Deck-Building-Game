@@ -10,6 +10,10 @@ namespace Corpanimente.Rules.Effects
         public BattleSystem Battle { get; }
         public CardInstance Source { get; }
         public Character Owner { get; }
+
+        /// <summary>The enemy that is acting; null for the effect of a card.</summary>
+        public Enemy Enemy { get; }
+
         public Health Target { get; }
         public int ActivationId { get; }
 
@@ -17,12 +21,14 @@ namespace Corpanimente.Rules.Effects
             BattleSystem battle,
             CardInstance source,
             Character owner,
+            Enemy enemy,
             Health target,
             int activationId)
         {
             Battle = battle;
             Source = source;
             Owner = owner;
+            Enemy = enemy;
             Target = target;
             ActivationId = activationId;
         }

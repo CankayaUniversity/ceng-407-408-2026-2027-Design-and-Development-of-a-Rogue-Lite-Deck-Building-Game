@@ -68,16 +68,17 @@ namespace Corpanimente.Rules.Effects
 
             Health target = targetSelector.SelectTarget(effect, context);
 
+            // Cards act one after another, so an earlier card may have defeated the last enemy.
             if (target == null)
             {
-                throw new InvalidOperationException(
-                    "The target selector returned no target.");
+                return;
             }
 
             var resolvedContext = new EffectContext(
                 context.Battle,
                 context.Source,
                 context.Owner,
+                context.Enemy,
                 target,
                 context.ActivationId);
 
