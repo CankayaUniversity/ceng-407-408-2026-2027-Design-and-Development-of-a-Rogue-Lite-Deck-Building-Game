@@ -211,5 +211,76 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(0, battle.DiscardPile.Count);
             Assert.AreSame(other, battle.Slots.Slots[4].Occupant);
         }
+
+        [Test]
+        public void Running_PlacementAndRemovalWaitForTheirBoundaries()
+        {
+            var card = (FunctionalCard)AddCard(CardCategory.Functional);
+            battle.Resume();
+            Place(card, functional);
+            Assert.IsTrue(battle.Hand.Contains(card));
+            Assert.IsTrue(functional.IsEmpty);
+            Assert.IsFalse(card.IsActive);
+            Assert.AreEqual(0, placed);
+
+            battle.ResolveTurn();
+            Assert.AreEqual(1, placed);
+            Assert.AreSame(card, functional.Occupant);
+            Assert.IsFalse(battle.Hand.Contains(card));
+            Assert.IsTrue(card.IsActive);
+
+            Assert.IsTrue(battle.Request(new RemoveCardCommand(functional)).Accepted);
+            Assert.AreSame(card, functional.Occupant);
+            Assert.IsTrue(card.IsActive);
+            Assert.AreEqual(0, removed);
+            Assert.AreEqual(0, battle.DiscardPile.Count);
+
+            battle.ResolveTurn();
+            Assert.AreEqual(1, removed);
+            Assert.IsTrue(functional.IsEmpty);
+            Assert.IsFalse(card.IsActive);
+            Assert.AreEqual(1, battle.DiscardPile.Count);
+        }
+
+        [Test]
+        public void Running_SameCardRequestedTwice_OnlyFirstPlacementSucceeds()
+        {
+            var card = AddCard(CardCategory.Attack);
+            var second = battle.Slots.Slots[1];
+            var reason = RejectReason.None;
+            battle.Events.CommandRejected += r => reason = r.Reason;
+            battle.Resume();
+            Place(card, attack);
+            Place(card, second);
+            battle.ResolveTurn();
+
+            Assert.AreEqual(RejectReason.CardNotInHand, reason);
+            Assert.AreEqual(1, placed);
+            Assert.IsEmpty(battle.Hand.Cards);
+            Assert.AreSame(card, attack.Occupant);
+            Assert.IsTrue(second.IsEmpty);
+        }
+
+        [Test]
+        public void Running_TwoRemovalsCompeteForOneHandSpace_SecondStaysInSlot()
+        {
+            var first = AddCard(CardCategory.Attack);
+            Place(first, attack);
+            var second = battle.Slots.Slots[1];
+            var other = AddCard(CardCategory.Attack);
+            Place(other, second);
+            var reason = RejectReason.None;
+            battle.Events.CommandRejected += r => reason = r.Reason;
+            battle.Resume();
+            Assert.IsTrue(battle.Request(new RemoveCardCommand(attack)).Accepted);
+            Assert.IsTrue(battle.Request(new RemoveCardCommand(second)).Accepted);
+            battle.ResolveTurn();
+
+            Assert.AreEqual(RejectReason.HandFull, reason);
+            Assert.AreEqual(1, removed);
+            CollectionAssert.AreEqual(new[] { first }, battle.Hand.Cards);
+            Assert.IsTrue(attack.IsEmpty);
+            Assert.AreSame(other, second.Occupant);
+        }
     }
 }
