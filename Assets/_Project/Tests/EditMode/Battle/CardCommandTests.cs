@@ -31,7 +31,7 @@ namespace Corpanimente.Tests.Battle
             battle = new BattleSystem(new BattleSetup(
                 new[] { soul, body, mind },
                 new FakeEncounterDefinition("test", new FakeEnemyDefinition("enemy", 20)),
-                new SeededRandom(1), 2, 1, 1, 1, 1, 1,
+                new SeededRandom(1), 2, 1, 2, 1, 1, 1,
                 new CardInstance[0], new FunctionalCard[0]));
             battle.Start();
             battle.RequestPause();
@@ -170,6 +170,46 @@ namespace Corpanimente.Tests.Battle
             Assert.IsTrue(battle.Request(new RemoveCardCommand(slot)).Accepted);
             Assert.AreEqual(1, removed);
             Assert.AreEqual(0, battle.DiscardPile.Count);
+        }
+
+        [Test]
+        public void Functional_RemovalDiscardsEvenWithFullHand_ReplayStartsFresh()
+        {
+            var card = (FunctionalCard)AddCard(CardCategory.Functional);
+            Place(card, functional);
+            Assert.IsTrue(card.IsActive);
+            Assert.AreEqual(3, card.RemainingTurns);
+            int first = card.ActivationId;
+            card.AdvanceDuration();
+            var other = AddCard(CardCategory.Functional);
+            battle.Events.CardRemoved += sent =>
+            {
+                Assert.AreSame(card, sent);
+                Assert.IsTrue(functional.IsEmpty);
+                Assert.IsFalse(card.IsActive);
+                Assert.AreEqual(0, card.RemainingTurns);
+                Assert.AreEqual(1, battle.DiscardPile.Count);
+            };
+
+            Assert.IsTrue(battle.Request(new RemoveCardCommand(functional)).Accepted);
+            Assert.AreEqual(1, removed);
+            CollectionAssert.AreEqual(new[] { other }, battle.Hand.Cards);
+
+            // Simulate a later draw using the existing pile API only in this test.
+            Place(other, battle.Slots.Slots[4]);
+            battle.DiscardPile.TransferAllTo(battle.DrawPile);
+            var replay = battle.DrawPile.TryDraw();
+            Assert.AreSame(card, replay);
+            battle.Hand.Add(replay);
+            Place(card, functional);
+            Assert.AreSame(card, functional.Occupant);
+            Assert.IsTrue(card.IsActive);
+            Assert.AreNotEqual(first, card.ActivationId);
+            Assert.AreEqual(3, card.RemainingTurns);
+            Assert.IsEmpty(battle.Hand.Cards);
+            Assert.AreEqual(0, battle.DrawPile.Count);
+            Assert.AreEqual(0, battle.DiscardPile.Count);
+            Assert.AreSame(other, battle.Slots.Slots[4].Occupant);
         }
     }
 }
