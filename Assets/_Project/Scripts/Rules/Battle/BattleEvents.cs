@@ -1,10 +1,14 @@
 using System;
+using Corpanimente.Rules.Cards;
+using Corpanimente.Rules.Slots;
 
 namespace Corpanimente.Rules.Battle
 {
     /// <summary>Everything that happened in one battle, as C# events. Views only subscribe.</summary>
     public sealed class BattleEvents
     {
+        public event Action<CardInstance, CardSlot> CardPlaced;
+        public event Action<CardInstance> CardRemoved;
         public event Action<CommandResult> CommandRejected;
         public event Action<TurnState> TurnStateChanged;
 
@@ -19,6 +23,16 @@ namespace Corpanimente.Rules.Battle
 
         // A C# event can only be raised inside its own class. These methods let BattleSystem raise
         // the events; they are internal, so views can subscribe but cannot raise.
+        internal void RaiseCardPlaced(CardInstance card, CardSlot slot)
+        {
+            CardPlaced?.Invoke(card, slot);
+        }
+
+        internal void RaiseCardRemoved(CardInstance card)
+        {
+            CardRemoved?.Invoke(card);
+        }
+
         internal void RaiseCommandRejected(CommandResult result)
         {
             if (result == null)
