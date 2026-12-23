@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8352860950772265799}
   - component: {fileID: 2086890045092438142}
   - component: {fileID: 5070132008086741173}
+  - component: {fileID: 8420938066284592910}
   m_Layer: 5
   m_Name: BattleResultPanel
   m_TagString: Untagged
@@ -76,6 +77,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8420938066284592910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7975567385287731505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16c09083cbcacdf4384e3c93ffa5f116, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.BattleResultView
+  panelRoot: {fileID: 7975567385287731505}
+  titleText: {fileID: 659632025760302154}
 --- !u!1 &8536758987857194224
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,6 +7,9 @@ namespace Corpanimente.Rules.Battle
     {
         public event Action<CommandResult> CommandRejected;
         public event Action<TurnState> TurnStateChanged;
+
+        // The value is the number of completed turns, so the first turn raises 1.
+        public event Action<int> TurnResolved;
         public event Action<BattleResult> BattleEnded;
 
         // Only the rules layer creates the events object of a battle (BattleSystem does).
@@ -34,6 +37,11 @@ namespace Corpanimente.Rules.Battle
         internal void RaiseTurnStateChanged(TurnState state)
         {
             TurnStateChanged?.Invoke(state);
+        }
+
+        internal void RaiseTurnResolved(int turnIndex)
+        {
+            TurnResolved?.Invoke(turnIndex);
         }
 
         internal void RaiseBattleEnded(BattleResult result)
