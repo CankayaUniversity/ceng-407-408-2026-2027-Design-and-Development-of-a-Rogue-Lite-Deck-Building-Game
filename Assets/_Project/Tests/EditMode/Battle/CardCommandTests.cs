@@ -128,5 +128,48 @@ namespace Corpanimente.Tests.Battle
             var other = AddCard(CardCategory.Attack);
             Reject(new PlaceCardCommand(other, soul, attack), RejectReason.SlotOccupied);
         }
+
+        [Test]
+        public void Remove_EmptySlot_Rejects()
+        {
+            Reject(new RemoveCardCommand(attack), RejectReason.SlotEmpty);
+        }
+
+        [TestCase(CardCategory.Attack)]
+        [TestCase(CardCategory.Defense)]
+        public void Remove_FullCategory_LeavesCardInSlot(CardCategory category)
+        {
+            var slot = category == CardCategory.Attack ? attack : defense;
+            Place(AddCard(category), slot);
+            AddCard(category);
+            Reject(new RemoveCardCommand(slot), RejectReason.HandFull);
+        }
+
+        [TestCase(CardCategory.Attack)]
+        [TestCase(CardCategory.Defense)]
+        public void Waiting_OrdinaryCardMovesImmediately_EventsSeeFinalState(CardCategory category)
+        {
+            var slot = category == CardCategory.Attack ? attack : defense;
+            var card = AddCard(category);
+            battle.Events.CardPlaced += (sent, target) =>
+            {
+                Assert.AreSame(card, sent);
+                Assert.AreSame(slot, target);
+                Assert.AreSame(card, target.Occupant);
+                Assert.IsFalse(battle.Hand.Contains(card));
+            };
+            battle.Events.CardRemoved += sent =>
+            {
+                Assert.AreSame(card, sent);
+                Assert.IsTrue(slot.IsEmpty);
+                CollectionAssert.AreEqual(new[] { card }, battle.Hand.Cards);
+            };
+
+            Place(card, slot);
+            Assert.AreEqual(1, placed);
+            Assert.IsTrue(battle.Request(new RemoveCardCommand(slot)).Accepted);
+            Assert.AreEqual(1, removed);
+            Assert.AreEqual(0, battle.DiscardPile.Count);
+        }
     }
 }
