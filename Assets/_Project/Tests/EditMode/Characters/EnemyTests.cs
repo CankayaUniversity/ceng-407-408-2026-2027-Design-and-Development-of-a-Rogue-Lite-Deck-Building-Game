@@ -10,7 +10,7 @@ namespace Corpanimente.Tests.Characters
     {
         private static EnemyAction CreateAction(int countdownTurns)
         {
-            return new EnemyAction(new IEffectDefinition[0], countdownTurns);
+            return new EnemyAction(new IEffectDefinition[0], countdownTurns, CharacterType.Soul);
         }
 
         private static Enemy CreateEnemy(params EnemyAction[] actions)

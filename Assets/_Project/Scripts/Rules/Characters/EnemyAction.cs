@@ -9,8 +9,12 @@ namespace Corpanimente.Rules.Characters
     {
         public IReadOnlyList<IEffectDefinition> Effects { get; }
         public int CountdownTurns { get; }
+        public CharacterType TargetCharacter { get; }
 
-        public EnemyAction(IReadOnlyList<IEffectDefinition> effects, int countdownTurns)
+        public EnemyAction(
+            IReadOnlyList<IEffectDefinition> effects,
+            int countdownTurns,
+            CharacterType targetCharacter)
         {
             if (effects == null)
             {
@@ -22,9 +26,15 @@ namespace Corpanimente.Rules.Characters
                 throw new ArgumentOutOfRangeException(nameof(countdownTurns));
             }
 
+            if (!Enum.IsDefined(typeof(CharacterType), targetCharacter))
+            {
+                throw new ArgumentOutOfRangeException(nameof(targetCharacter), "Unknown character type.");
+            }
+
             // Copy the list so later changes to the caller's list cannot affect this action.
             Effects = new List<IEffectDefinition>(effects).AsReadOnly();
             CountdownTurns = countdownTurns;
+            TargetCharacter = targetCharacter;
         }
     }
 }
