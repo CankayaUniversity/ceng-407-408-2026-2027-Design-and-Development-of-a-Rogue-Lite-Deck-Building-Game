@@ -47,7 +47,7 @@ namespace Corpanimente.Presentation.Battle
 
             RequestStepPause();
 
-            elapsed += Time.unscaledDeltaTime * (IsDoubleSpeed ? 2f : 1f);
+            elapsed += Time.deltaTime * (IsDoubleSpeed ? 2f : 1f);
             if (elapsed < turnDuration)
             {
                 return;

@@ -2265,11 +2265,11 @@ RectTransform:
   - {fileID: 5819879193212172720}
   - {fileID: 4163604164916672203}
   - {fileID: 5125237434101267413}
-  - {fileID: 5837085237308702871}
   - {fileID: 5927560437219708085}
   - {fileID: 7424519810027985147}
   - {fileID: 7829032189765881531}
   - {fileID: 5896540268605390866}
+  - {fileID: 5837085237308702871}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
