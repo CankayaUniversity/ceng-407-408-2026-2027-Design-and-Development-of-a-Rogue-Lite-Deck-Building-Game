@@ -8,6 +8,8 @@ namespace Corpanimente.Presentation.Battle
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class EnemyView : MonoBehaviour
     {
+        [SerializeField] private HealthView healthView;
+
         private SpriteRenderer enemyRenderer;
         private Sprite placeholderSprite;
 
@@ -37,6 +39,8 @@ namespace Corpanimente.Presentation.Battle
             enemyRenderer.sprite = sprite != null
                 ? sprite
                 : placeholderSprite;
+
+            healthView.Bind(enemy.Health);
 
             gameObject.SetActive(enemy.Health.IsAlive);
         }
