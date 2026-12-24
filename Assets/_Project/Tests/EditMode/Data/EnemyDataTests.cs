@@ -81,6 +81,25 @@ namespace Corpanimente.Tests.Data
             Assert.IsEmpty(invalidEffects, "Enemy damage effects without a damage type: " + string.Join(", ", invalidEffects));
         }
 
+        [Test]
+        public void EnemyEffects_InDataFolder_DoNotChangeAttackCards()
+        {
+            // These kinds have no handler, so an enemy that uses them would stop the battle with an error.
+            var invalidEffects = LoadAllEnemies()
+                .SelectMany(enemy => ReadActions(enemy)
+                    .SelectMany(action => ReadArray(action.FindPropertyRelative("effects")))
+                    .Where(effect => ChangesAttackCards(effect.FindPropertyRelative("kind").intValue))
+                    .Select(effect => $"{enemy.name}: {effect.propertyPath}"))
+                .ToArray();
+
+            Assert.IsEmpty(invalidEffects, "Enemy effects with AddDamage or AddAttacks: " + string.Join(", ", invalidEffects));
+        }
+
+        private static bool ChangesAttackCards(int kind)
+        {
+            return kind == (int)EffectKind.AddDamage || kind == (int)EffectKind.AddAttacks;
+        }
+
         private static IEnumerable<SerializedProperty> ReadActions(EnemyData enemy)
         {
             // Read the raw rows before the constructor can reject an invalid countdown.

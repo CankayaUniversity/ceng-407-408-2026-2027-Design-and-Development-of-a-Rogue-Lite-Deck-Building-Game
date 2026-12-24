@@ -77,6 +77,21 @@ namespace Corpanimente.Tests.Data
         }
 
         [Test]
+        public void AllCards_OnPlacedEffects_OnlyChangeAttackCards()
+        {
+            // The battle runs only EachTurn effects, so any other OnPlaced effect would silently do
+            // nothing. The trigger of AddDamage and AddAttacks is not read.
+            var invalid = LoadAllCards()
+                .SelectMany(card => card.Effects.Select((effect, index) => (card, effect, index)))
+                .Where(row => row.effect.Trigger == EffectTrigger.OnPlaced)
+                .Where(row => row.effect.Kind != EffectKind.AddDamage && row.effect.Kind != EffectKind.AddAttacks)
+                .Select(row => $"{row.card.name}: effect {row.index} ({row.effect.Kind})")
+                .ToList();
+
+            Assert.IsEmpty(invalid, "OnPlaced effects that never run:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
         public void AllCards_InitialProperties_HaveNoDuplicateKeys()
         {
             var invalid = new List<string>();
