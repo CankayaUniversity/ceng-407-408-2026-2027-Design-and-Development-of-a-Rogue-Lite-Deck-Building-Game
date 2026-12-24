@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Corpanimente.Rules.Battle;
+using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
+using TMPro;
 using UnityEngine;
 
 namespace Corpanimente.Presentation.Battle
@@ -9,9 +12,12 @@ namespace Corpanimente.Presentation.Battle
     public sealed class EnemyView : MonoBehaviour
     {
         [SerializeField] private HealthView healthView;
+        [SerializeField] private TMP_Text countdownText;
+        [SerializeField] private TMP_Text actionText;
 
         private SpriteRenderer enemyRenderer;
         private Sprite placeholderSprite;
+        private Enemy boundEnemy;
 
         private void InitializeRenderer()
         {
@@ -36,13 +42,55 @@ namespace Corpanimente.Presentation.Battle
 
             InitializeRenderer();
 
+            boundEnemy = enemy;
+
             enemyRenderer.sprite = sprite != null
                 ? sprite
                 : placeholderSprite;
 
             healthView.Bind(enemy.Health);
 
+            RefreshTexts();
+
             gameObject.SetActive(enemy.Health.IsAlive);
+        }
+
+        private void RefreshTexts()
+        {
+            EnemyAction action = boundEnemy.NextAction;
+
+            if (action == null)
+            {
+                countdownText.text = string.Empty;
+                actionText.text = string.Empty;
+                return;
+            }
+
+            int turns = boundEnemy.TurnsUntilAction;
+
+            countdownText.text = turns == 1
+                ? "1 turn"
+                : $"{turns} turns";
+
+            List<string> descriptions = new List<string>();
+
+            foreach (IEffectDefinition effect in action.Effects)
+            {
+                switch (effect.Kind)
+                {
+                    case EffectKind.Damage:
+                        descriptions.Add(
+                            $"{effect.Amount} damage to {action.TargetCharacter}"
+                        );
+                        break;
+
+                    case EffectKind.Heal:
+                        descriptions.Add($"Heal {effect.Amount}");
+                        break;
+                }
+            }
+
+            actionText.text = string.Join("\n", descriptions);
         }
     }
 }
