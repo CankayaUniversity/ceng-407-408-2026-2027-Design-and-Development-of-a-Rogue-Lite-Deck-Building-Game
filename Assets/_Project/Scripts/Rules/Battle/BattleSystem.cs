@@ -206,6 +206,7 @@ namespace Corpanimente.Rules.Battle
             // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
             // This call is the only place that decides it, so it can change after playtests.
             RunAttackCards();
+            RunEnemies();
         }
 
         private void RunFunctionalCards()
@@ -276,6 +277,33 @@ namespace Corpanimente.Rules.Battle
             return effect.Kind == EffectKind.Damage
                 ? attackCalculator.GetDamageEffect(effect, card, Slots)
                 : effect;
+        }
+
+        private void RunEnemies()
+        {
+            foreach (Enemy enemy in Enemies)
+            {
+                // The cards acted first: an enemy that fell to them neither counts down nor acts.
+                if (enemy.Health.IsAlive && enemy.AdvanceCountdown())
+                {
+                    RunEnemyAction(enemy);
+                }
+            }
+        }
+
+        private void RunEnemyAction(Enemy enemy)
+        {
+            // An enemy effect has no source card and no owner.
+            var context = new EffectContext(this, null, null, enemy, null, 0);
+
+            // The countdown decides when an enemy acts, so the trigger of its effects is not read.
+            foreach (IEffectDefinition effect in enemy.NextAction.Effects)
+            {
+                effectResolver.Resolve(effect, context);
+            }
+
+            // Only after all effects: the target selector reads the target from NextAction.
+            enemy.ChooseNextAction(this, random);
         }
 
         // A fall outside a step ends the battle at once.

@@ -19,6 +19,7 @@ namespace Corpanimente.Tests.Battle
         private CardFactory factory;
         private BattleSystem battle;
 
+        // A started battle with two enemies that never act. Enemy tests build their own battle.
         [SetUp]
         public void SetUp()
         {
@@ -26,15 +27,9 @@ namespace Corpanimente.Tests.Battle
             body = new Character(CharacterType.Body, 10);
             mind = new Character(CharacterType.Mind, 10);
             factory = new CardFactory();
-            battle = new BattleSystem(new BattleSetup(
-                new[] { soul, body, mind },
-                new FakeEncounterDefinition(
-                    "encounter_test",
-                    new FakeEnemyDefinition("enemy_first", 10),
-                    new FakeEnemyDefinition("enemy_second", 10)),
-                new SeededRandom(1), 3, 3, 3, 2, 2, 5,
-                new CardInstance[0], new FunctionalCard[0]));
-            battle.Start();
+            battle = CreateBattle(
+                new FakeEnemyDefinition("enemy_first", 10),
+                new FakeEnemyDefinition("enemy_second", 10));
         }
 
         // Functional cards
@@ -258,6 +253,118 @@ namespace Corpanimente.Tests.Battle
             Assert.AreSame(card, GetSlot(SlotType.Defense, 0).Occupant);
         }
 
+        // Enemies
+
+        [Test]
+        public void ResolveTurn_EnemyCountdownAboveZero_OnlyCountsDown()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(2, CharacterType.Soul, DamageEachTurn(3))));
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(10, soul.Health.Current);
+            Assert.AreEqual(1, battle.Enemies[0].TurnsUntilAction);
+        }
+
+        [Test]
+        public void ResolveTurn_EnemyCountdownReachesZero_HitsNamedCharacter()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(2, CharacterType.Body, DamageEachTurn(3))));
+
+            battle.ResolveTurn();
+            battle.ResolveTurn();
+
+            Assert.AreEqual(7, body.Health.Current);
+            Assert.AreEqual(10, soul.Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_EnemyActed_StartsCountdownOfNextAction()
+        {
+            EnemyAction second = CreateAction(3, CharacterType.Body, DamageEachTurn(1));
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(1, CharacterType.Soul, DamageEachTurn(1)), second));
+
+            battle.ResolveTurn();
+
+            Assert.AreSame(second, battle.Enemies[0].NextAction);
+            Assert.AreEqual(3, battle.Enemies[0].TurnsUntilAction);
+        }
+
+        [Test]
+        public void ResolveTurn_EnemyActionWithTwoEffects_BothHitItsOwnTarget()
+        {
+            // The next action has another target, so choosing it too early is visible.
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10,
+                CreateAction(1, CharacterType.Soul, DamageEachTurn(1), DamageEachTurn(2)),
+                CreateAction(3, CharacterType.Body, DamageEachTurn(5))));
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(7, soul.Health.Current);
+            Assert.AreEqual(10, body.Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_EnemyEffect_RunsWithAnyTrigger()
+        {
+            var onPlaced = new FakeEffectDefinition(
+                EffectKind.Damage, 3, new FakeDamageType("damage_test"), EffectTrigger.OnPlaced);
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(1, CharacterType.Soul, onPlaced)));
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(7, soul.Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_Enemies_ActInEncounterOrder()
+        {
+            battle = CreateBattle(
+                new FakeEnemyDefinition(
+                    "enemy_first", 10, CreateAction(1, CharacterType.Soul, DamageEachTurn(1))),
+                new FakeEnemyDefinition(
+                    "enemy_second", 10, CreateAction(1, CharacterType.Soul, DamageEachTurn(2))));
+            var seenHealth = new List<int>();
+            soul.Health.Changed += health => seenHealth.Add(health.Current);
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { 9, 7 }, seenHealth);
+        }
+
+        [Test]
+        public void ResolveTurn_EnemyDefeatedByCardsInItsOwnTurn_DoesNotAct()
+        {
+            battle = CreateBattle(
+                new FakeEnemyDefinition(
+                    "enemy_first", 10, CreateAction(1, CharacterType.Soul, DamageEachTurn(3))),
+                new FakeEnemyDefinition("enemy_second", 10));
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(10)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
+            Assert.AreEqual(10, soul.Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_EnemyActsInThisTurn_AttackCardsActToo()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(1, CharacterType.Soul, DamageEachTurn(1))));
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(3)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(9, soul.Health.Current);
+            Assert.AreEqual(7, battle.Enemies[0].Health.Current);
+        }
+
         // Queued commands run before the cards
 
         [Test]
@@ -313,7 +420,50 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(BattleResult.Victory, battle.Result);
         }
 
+        [Test]
+        public void ResolveTurn_EnemyDefeatsCharacter_EndsWithDefeat()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(1, CharacterType.Mind, DamageEachTurn(10))));
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Defeat, battle.Result);
+        }
+
+        [Test]
+        public void ResolveTurn_CharacterAndLastEnemyFallInSameStep_GivesDefeat()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition("enemy_test", 10));
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(10)), SlotType.Attack, 0);
+
+            // The character falls after the enemy, so an outcome checked too early would be victory.
+            battle.Enemies[0].Health.Died += _ => body.Health.TakeDamage(10);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(BattleResult.Defeat, battle.Result);
+        }
+
         // Helpers
+
+        private BattleSystem CreateBattle(params IEnemyDefinition[] enemies)
+        {
+            var created = new BattleSystem(new BattleSetup(
+                new[] { soul, body, mind },
+                new FakeEncounterDefinition("encounter_test", enemies),
+                new SeededRandom(1), 3, 3, 3, 2, 2, 5,
+                new CardInstance[0], new FunctionalCard[0]));
+            created.Start();
+            return created;
+        }
+
+        private static EnemyAction CreateAction(
+            int countdownTurns, CharacterType target, params IEffectDefinition[] effects)
+        {
+            return new EnemyAction(effects, countdownTurns, target);
+        }
 
         // The default trigger of FakeEffectDefinition is OnPlaced, so EachTurn is always given.
         private static FakeEffectDefinition DamageEachTurn(int amount)
