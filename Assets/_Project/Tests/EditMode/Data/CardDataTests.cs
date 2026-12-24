@@ -64,6 +64,19 @@ namespace Corpanimente.Tests.Data
         }
 
         [Test]
+        public void AllCards_ModifierEffects_HavePositiveAmount()
+        {
+            var invalid = LoadAllCards()
+                .SelectMany(card => card.Effects.Select((effect, index) => (card, effect, index)))
+                .Where(row => row.effect.Kind == EffectKind.AddDamage || row.effect.Kind == EffectKind.AddAttacks)
+                .Where(row => row.effect.Amount < 1)
+                .Select(row => $"{row.card.name}: effect {row.index} ({row.effect.Kind} {row.effect.Amount})")
+                .ToList();
+
+            Assert.IsEmpty(invalid, "AddDamage or AddAttacks effects with an amount below 1:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
         public void AllCards_InitialProperties_HaveNoDuplicateKeys()
         {
             var invalid = new List<string>();

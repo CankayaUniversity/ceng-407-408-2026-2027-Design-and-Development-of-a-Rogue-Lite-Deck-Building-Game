@@ -13,5 +13,8 @@ namespace Corpanimente.Rules.Cards
         // True when the effect also works in the turn in which an enemy acts.
         // This is how a functional card is marked as defensive.
         bool ActsInEnemyTurn { get; }
+
+        // Only AddDamage and AddAttacks use this; other kinds ignore it.
+        ModifierScope Scope { get; }
     }
 }
