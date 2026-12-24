@@ -18,6 +18,7 @@ namespace Corpanimente.Presentation.Battle
         private SpriteRenderer enemyRenderer;
         private Sprite placeholderSprite;
         private Enemy boundEnemy;
+        private BattleEvents battleEvents;
 
         private void InitializeRenderer()
         {
@@ -40,9 +41,11 @@ namespace Corpanimente.Presentation.Battle
                 throw new ArgumentNullException(nameof(events));
             }
 
+            Unbind();
             InitializeRenderer();
 
             boundEnemy = enemy;
+            battleEvents = events;
 
             enemyRenderer.sprite = sprite != null
                 ? sprite
@@ -50,9 +53,16 @@ namespace Corpanimente.Presentation.Battle
 
             healthView.Bind(enemy.Health);
 
+            battleEvents.TurnResolved += HandleTurnResolved;
+
             RefreshTexts();
 
             gameObject.SetActive(enemy.Health.IsAlive);
+        }
+
+        private void HandleTurnResolved(int turnIndex)
+        {
+            RefreshTexts();
         }
 
         private void RefreshTexts()
@@ -91,6 +101,22 @@ namespace Corpanimente.Presentation.Battle
             }
 
             actionText.text = string.Join("\n", descriptions);
+        }
+
+        private void Unbind()
+        {
+            if (battleEvents != null)
+            {
+                battleEvents.TurnResolved -= HandleTurnResolved;
+                battleEvents = null;
+            }
+
+            boundEnemy = null;
+        }
+
+        private void OnDestroy()
+        {
+            Unbind();
         }
     }
 }
