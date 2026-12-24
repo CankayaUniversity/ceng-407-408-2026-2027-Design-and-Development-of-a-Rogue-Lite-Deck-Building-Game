@@ -10,19 +10,22 @@ namespace Corpanimente.Tests.Fakes
         public int Amount { get; }
         public IDamageType DamageType { get; }
         public bool ActsInEnemyTurn { get; }
+        public ModifierScope Scope { get; }
 
         public FakeEffectDefinition(
             EffectKind kind,
             int amount,
             IDamageType damageType = null,
             EffectTrigger trigger = EffectTrigger.OnPlaced,
-            bool actsInEnemyTurn = false)
+            bool actsInEnemyTurn = false,
+            ModifierScope scope = ModifierScope.AllAttackCards)
         {
             Kind = kind;
             Amount = amount;
             DamageType = damageType;
             Trigger = trigger;
             ActsInEnemyTurn = actsInEnemyTurn;
+            Scope = scope;
         }
     }
 }

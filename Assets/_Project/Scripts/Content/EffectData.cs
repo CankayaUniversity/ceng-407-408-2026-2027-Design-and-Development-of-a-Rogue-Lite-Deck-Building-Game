@@ -12,6 +12,7 @@ namespace Corpanimente.Content
         [SerializeField] private int amount;
         [SerializeField] private DamageTypeData damageType;
         [SerializeField] private bool actsInEnemyTurn;
+        [SerializeField] private ModifierScope scope;
 
         public EffectKind Kind => kind;
         public EffectTrigger Trigger => trigger;
@@ -22,5 +23,6 @@ namespace Corpanimente.Content
         public IDamageType DamageType => damageType != null ? damageType : null;
 
         public bool ActsInEnemyTurn => actsInEnemyTurn;
+        public ModifierScope Scope => scope;
     }
 }

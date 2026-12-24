@@ -13,7 +13,7 @@ namespace Corpanimente.Tests.Fakes
         public string Id { get; }
         public CardCategory Category { get; }
         public CardProperties InitialProperties { get; }
-        public IReadOnlyList<IEffectDefinition> Effects { get; } = Array.Empty<IEffectDefinition>();
+        public IReadOnlyList<IEffectDefinition> Effects { get; }
 
         // For tests that do not care about the card's numbers.
         public FakeCardDefinition(string id, CardCategory category, params CharacterType[] eligibleTypes)
@@ -21,12 +21,24 @@ namespace Corpanimente.Tests.Fakes
         {
         }
 
+        // For tests that do not care about the card's effects.
         public FakeCardDefinition(
             string id, CardCategory category, CardProperties initialProperties, params CharacterType[] eligibleTypes)
+            : this(id, category, initialProperties, Array.Empty<IEffectDefinition>(), eligibleTypes)
+        {
+        }
+
+        public FakeCardDefinition(
+            string id,
+            CardCategory category,
+            CardProperties initialProperties,
+            IReadOnlyList<IEffectDefinition> effects,
+            params CharacterType[] eligibleTypes)
         {
             Id = id;
             Category = category;
             InitialProperties = initialProperties;
+            Effects = effects;
             this.eligibleTypes = eligibleTypes;
         }
 
