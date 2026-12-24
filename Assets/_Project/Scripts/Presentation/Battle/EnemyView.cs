@@ -54,6 +54,7 @@ namespace Corpanimente.Presentation.Battle
             healthView.Bind(enemy.Health);
 
             battleEvents.TurnResolved += HandleTurnResolved;
+            boundEnemy.Health.Died += HandleEnemyDied;
 
             RefreshTexts();
 
@@ -63,6 +64,12 @@ namespace Corpanimente.Presentation.Battle
         private void HandleTurnResolved(int turnIndex)
         {
             RefreshTexts();
+        }
+
+        private void HandleEnemyDied(Health health)
+        {
+            Unbind();
+            gameObject.SetActive(false);
         }
 
         private void RefreshTexts()
@@ -111,7 +118,11 @@ namespace Corpanimente.Presentation.Battle
                 battleEvents = null;
             }
 
-            boundEnemy = null;
+            if (boundEnemy != null)
+            {
+                boundEnemy.Health.Died -= HandleEnemyDied;
+                boundEnemy = null;
+            }
         }
 
         private void OnDestroy()
