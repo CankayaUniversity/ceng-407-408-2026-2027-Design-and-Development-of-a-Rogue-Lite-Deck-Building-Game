@@ -4,6 +4,7 @@ using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
 using Corpanimente.Rules.Core;
 using Corpanimente.Rules.Decks;
+using Corpanimente.Rules.Effects;
 using Corpanimente.Rules.Map;
 using Corpanimente.Rules.Slots;
 
@@ -15,6 +16,7 @@ namespace Corpanimente.Rules.Battle
         // Accepted commands that wait for the turn boundary, in the order they were requested.
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
         private readonly IRandom random;
+        private readonly EffectResolver effectResolver;
 
         // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
@@ -59,6 +61,10 @@ namespace Corpanimente.Rules.Battle
             DrawPile = new DrawPile();
             DrawPile.Receive(setup.StartingDrawPile);
             DiscardPile = new DiscardPile();
+
+            effectResolver = new EffectResolver(
+                new IEffectHandler[] { new DamageHandler(), new HealHandler() },
+                new BattleTargetSelector());
 
             Turns = new TurnSystem();
             Events = new BattleEvents();
@@ -154,15 +160,15 @@ namespace Corpanimente.Rules.Battle
                     $"ResolveTurn cannot be called while the turn state is {Turns.State}.");
             }
 
-            RunStep(ApplyPendingCommands);
+            RunStep(RunTurnActions);
             if (Status == BattleStatus.Ended)
             {
                 // The turns have stopped, so this turn is not completed.
                 return;
             }
-            
+
             ChangeTurnState(Turns.CompleteTurn);
-            
+
             // A listener of TurnStateChanged may have ended the battle.
             if (Status == BattleStatus.Active)
             {
@@ -170,8 +176,8 @@ namespace Corpanimente.Rules.Battle
             }
         }
 
-        // A step is a group of changes that counts as one moment: the commands of a turn, or one
-        // command between turns. The outcome is checked once, at the end of the step.
+        // A step is a group of changes that counts as one moment: the commands and actions of a turn,
+        // or one command between turns. The outcome is checked once, at the end of the step.
         private void RunStep(Action step)
         {
             isResolvingStep = true;
@@ -181,11 +187,51 @@ namespace Corpanimente.Rules.Battle
             }
             finally
             {
-                // Reset even if a command throws; otherwise later falls would be ignored.
+                // Reset even if the step throws; otherwise later falls would be ignored.
                 isResolvingStep = false;
             }
 
             CheckOutcome();
+        }
+
+        // Everything that happens in one turn, in this order. It runs as one step, so a fall in the
+        // middle does not end the battle before the rest has acted.
+        private void RunTurnActions()
+        {
+            ApplyPendingCommands();
+            RunFunctionalCards();
+        }
+
+        private void RunFunctionalCards()
+        {
+            // SlotArea keeps the slots of one type next to each other, from left to right.
+            foreach (CardSlot slot in Slots.Slots)
+            {
+                if (slot.Occupant is FunctionalCard card && card.IsActive)
+                {
+                    RunFunctionalCard(card);
+                }
+            }
+        }
+
+        private void RunFunctionalCard(FunctionalCard card)
+        {
+            // The target stays empty here; EffectResolver picks it when each effect runs.
+            var context = new EffectContext(this, card, card.Owner, null, null, card.ActivationId);
+
+            foreach (IEffectDefinition effect in card.Definition.Effects)
+            {
+                if (effect.Trigger == EffectTrigger.EachTurn && !ChangesAttackCards(effect))
+                {
+                    effectResolver.Resolve(effect, context);
+                }
+            }
+        }
+
+        // These effects have no handler: they do nothing on their own and only change attack cards.
+        private static bool ChangesAttackCards(IEffectDefinition effect)
+        {
+            return effect.Kind == EffectKind.AddDamage || effect.Kind == EffectKind.AddAttacks;
         }
 
         // A fall outside a step ends the battle at once.
