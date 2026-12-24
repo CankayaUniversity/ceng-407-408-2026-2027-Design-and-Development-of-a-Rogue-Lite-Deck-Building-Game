@@ -4,6 +4,7 @@ using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
 using Corpanimente.Rules.Core;
 using Corpanimente.Rules.Decks;
+using Corpanimente.Rules.Effects;
 using Corpanimente.Rules.Map;
 using Corpanimente.Rules.Slots;
 
@@ -15,6 +16,8 @@ namespace Corpanimente.Rules.Battle
         // Accepted commands that wait for the turn boundary, in the order they were requested.
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
         private readonly IRandom random;
+        private readonly EffectResolver effectResolver;
+        private readonly AttackCalculator attackCalculator;
 
         // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
@@ -59,6 +62,11 @@ namespace Corpanimente.Rules.Battle
             DrawPile = new DrawPile();
             DrawPile.Receive(setup.StartingDrawPile);
             DiscardPile = new DiscardPile();
+
+            effectResolver = new EffectResolver(
+                new IEffectHandler[] { new DamageHandler(), new HealHandler() },
+                new BattleTargetSelector());
+            attackCalculator = new AttackCalculator();
 
             Turns = new TurnSystem();
             Events = new BattleEvents();
@@ -154,15 +162,21 @@ namespace Corpanimente.Rules.Battle
                     $"ResolveTurn cannot be called while the turn state is {Turns.State}.");
             }
 
-            RunStep(ApplyPendingCommands);
+            RunStep(RunTurnActions);
             if (Status == BattleStatus.Ended)
             {
                 // The turns have stopped, so this turn is not completed.
                 return;
             }
-            
-            ChangeTurnState(Turns.CompleteTurn);
-            
+
+            AdvanceFunctionalCards();
+
+            // A listener of CardRemoved may have ended the battle.
+            if (Status == BattleStatus.Active)
+            {
+                ChangeTurnState(Turns.CompleteTurn);
+            }
+
             // A listener of TurnStateChanged may have ended the battle.
             if (Status == BattleStatus.Active)
             {
@@ -170,8 +184,8 @@ namespace Corpanimente.Rules.Battle
             }
         }
 
-        // A step is a group of changes that counts as one moment: the commands of a turn, or one
-        // command between turns. The outcome is checked once, at the end of the step.
+        // A step is a group of changes that counts as one moment: the commands and actions of a turn,
+        // or one command between turns. The outcome is checked once, at the end of the step.
         private void RunStep(Action step)
         {
             isResolvingStep = true;
@@ -181,11 +195,138 @@ namespace Corpanimente.Rules.Battle
             }
             finally
             {
-                // Reset even if a command throws; otherwise later falls would be ignored.
+                // Reset even if the step throws; otherwise later falls would be ignored.
                 isResolvingStep = false;
             }
 
             CheckOutcome();
+        }
+
+        // Everything that happens in one turn, in this order. It runs as one step, so a fall in the
+        // middle does not end the battle before the rest has acted.
+        private void RunTurnActions()
+        {
+            ApplyPendingCommands();
+            RunFunctionalCards();
+
+            // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
+            // This call is the only place that decides it, so it can change after playtests.
+            RunAttackCards();
+            RunEnemies();
+        }
+
+        private void RunFunctionalCards()
+        {
+            // SlotArea keeps the slots of one type next to each other, from left to right.
+            foreach (CardSlot slot in Slots.Slots)
+            {
+                if (slot.Occupant is FunctionalCard card && card.IsActive)
+                {
+                    RunFunctionalCard(card);
+                }
+            }
+        }
+
+        private void RunFunctionalCard(FunctionalCard card)
+        {
+            // The target stays empty here; EffectResolver picks it when each effect runs.
+            var context = new EffectContext(this, card, card.Owner, null, null, card.ActivationId);
+
+            foreach (IEffectDefinition effect in card.Definition.Effects)
+            {
+                if (effect.Trigger == EffectTrigger.EachTurn && !ChangesAttackCards(effect))
+                {
+                    effectResolver.Resolve(effect, context);
+                }
+            }
+        }
+
+        // These effects have no handler: they do nothing on their own and only change attack cards.
+        private static bool ChangesAttackCards(IEffectDefinition effect)
+        {
+            return effect.Kind == EffectKind.AddDamage || effect.Kind == EffectKind.AddAttacks;
+        }
+
+        private void RunAttackCards()
+        {
+            foreach (CardSlot slot in Slots.Slots)
+            {
+                // Defense cards are a BaseCard too, so the slot type decides who attacks.
+                if (slot.Type == SlotType.Attack && slot.Occupant is BaseCard card)
+                {
+                    RunAttackCard(card);
+                }
+            }
+        }
+
+        private void RunAttackCard(BaseCard card)
+        {
+            // Only functional cards have activations, so the activation id is 0.
+            var context = new EffectContext(this, card, card.Owner, null, null, 0);
+            int attackCount = attackCalculator.GetAttackCount(card, Slots);
+
+            for (int i = 0; i < attackCount; i++)
+            {
+                foreach (IEffectDefinition effect in card.Definition.Effects)
+                {
+                    if (effect.Trigger == EffectTrigger.EachTurn)
+                    {
+                        effectResolver.Resolve(GetAttackEffect(effect, card), context);
+                    }
+                }
+            }
+        }
+
+        // Functional cards add only to damage; every other effect of an attack card runs unchanged.
+        private IEffectDefinition GetAttackEffect(IEffectDefinition effect, BaseCard card)
+        {
+            return effect.Kind == EffectKind.Damage
+                ? attackCalculator.GetDamageEffect(effect, card, Slots)
+                : effect;
+        }
+
+        private void RunEnemies()
+        {
+            foreach (Enemy enemy in Enemies)
+            {
+                // The cards acted first: an enemy that fell to them neither counts down nor acts.
+                if (enemy.Health.IsAlive && enemy.AdvanceCountdown())
+                {
+                    RunEnemyAction(enemy);
+                }
+            }
+        }
+
+        private void RunEnemyAction(Enemy enemy)
+        {
+            // An enemy effect has no source card and no owner.
+            var context = new EffectContext(this, null, null, enemy, null, 0);
+
+            // The countdown decides when an enemy acts, so the trigger of its effects is not read.
+            foreach (IEffectDefinition effect in enemy.NextAction.Effects)
+            {
+                effectResolver.Resolve(effect, context);
+            }
+
+            // Only after all effects: the target selector reads the target from NextAction.
+            enemy.ChooseNextAction(this, random);
+        }
+
+        // Runs after the cards and enemies of the turn, so a card still works in its last turn.
+        private void AdvanceFunctionalCards()
+        {
+            foreach (CardSlot slot in Slots.Slots)
+            {
+                if (slot.Occupant is FunctionalCard card && card.IsActive)
+                {
+                    card.AdvanceDuration();
+                    if (card.IsExpired)
+                    {
+                        // An expired card leaves in the same way as a card removed by hand.
+                        new RemoveCardCommand(slot).Apply(this);
+                    }
+                }
+            }
         }
 
         // A fall outside a step ends the battle at once.
