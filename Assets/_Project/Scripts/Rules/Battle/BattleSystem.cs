@@ -169,7 +169,13 @@ namespace Corpanimente.Rules.Battle
                 return;
             }
 
-            ChangeTurnState(Turns.CompleteTurn);
+            AdvanceFunctionalCards();
+
+            // A listener of CardRemoved may have ended the battle.
+            if (Status == BattleStatus.Active)
+            {
+                ChangeTurnState(Turns.CompleteTurn);
+            }
 
             // A listener of TurnStateChanged may have ended the battle.
             if (Status == BattleStatus.Active)
@@ -304,6 +310,23 @@ namespace Corpanimente.Rules.Battle
 
             // Only after all effects: the target selector reads the target from NextAction.
             enemy.ChooseNextAction(this, random);
+        }
+
+        // Runs after the cards and enemies of the turn, so a card still works in its last turn.
+        private void AdvanceFunctionalCards()
+        {
+            foreach (CardSlot slot in Slots.Slots)
+            {
+                if (slot.Occupant is FunctionalCard card && card.IsActive)
+                {
+                    card.AdvanceDuration();
+                    if (card.IsExpired)
+                    {
+                        // An expired card leaves in the same way as a card removed by hand.
+                        new RemoveCardCommand(slot).Apply(this);
+                    }
+                }
+            }
         }
 
         // A fall outside a step ends the battle at once.

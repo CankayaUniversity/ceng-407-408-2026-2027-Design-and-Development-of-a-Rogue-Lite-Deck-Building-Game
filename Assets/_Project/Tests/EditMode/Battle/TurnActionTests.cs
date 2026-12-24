@@ -365,6 +365,125 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(7, battle.Enemies[0].Health.Current);
         }
 
+        // Duration of functional cards
+
+        [Test]
+        public void ResolveTurn_FunctionalCardWithDurationThree_WorksForExactlyThreeTurns()
+        {
+            soul.Health.TakeDamage(9);
+            PlaceActive(CreateTimedCard(soul, 3, HealEachTurn(1)), 0);
+
+            for (int i = 0; i < 4; i++)
+            {
+                battle.ResolveTurn();
+            }
+
+            Assert.AreEqual(4, soul.Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_FunctionalCardWithTurnsLeft_StaysInSlot()
+        {
+            FunctionalCard card = CreateTimedCard(soul, 3, HealEachTurn(1));
+            PlaceActive(card, 0);
+
+            battle.ResolveTurn();
+            battle.ResolveTurn();
+
+            Assert.AreEqual(1, card.RemainingTurns);
+            Assert.AreSame(card, GetSlot(SlotType.Functional, 0).Occupant);
+            Assert.AreEqual(0, battle.DiscardPile.Count);
+        }
+
+        [Test]
+        public void ResolveTurn_FunctionalCardExpires_LeavesSlotAndGoesToDiscardPile()
+        {
+            FunctionalCard card = CreateTimedCard(soul, 1, HealEachTurn(1));
+            PlaceActive(card, 0);
+
+            battle.ResolveTurn();
+
+            Assert.IsFalse(card.IsActive);
+            Assert.IsTrue(GetSlot(SlotType.Functional, 0).IsEmpty);
+            Assert.AreEqual(1, battle.DiscardPile.Count);
+        }
+
+        [Test]
+        public void ResolveTurn_FunctionalCardExpires_RaisesCardRemovedAfterTheChange()
+        {
+            FunctionalCard card = CreateTimedCard(soul, 1, HealEachTurn(1));
+            PlaceActive(card, 0);
+            var removed = new List<CardInstance>();
+            bool wasSlotEmpty = false;
+            int discardCount = 0;
+            battle.Events.CardRemoved += sent =>
+            {
+                removed.Add(sent);
+                wasSlotEmpty = GetSlot(SlotType.Functional, 0).IsEmpty;
+                discardCount = battle.DiscardPile.Count;
+            };
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { card }, removed);
+            Assert.IsTrue(wasSlotEmpty);
+            Assert.AreEqual(1, discardCount);
+        }
+
+        [Test]
+        public void ResolveTurn_AddedDamageWithDurationOne_ChangesOnlyOneTurn()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(2)), SlotType.Attack, 0);
+            PlaceActive(CreateTimedCard(soul, 1, ModifierEachTurn(EffectKind.AddDamage, 1)), 0);
+
+            battle.ResolveTurn();
+            battle.ResolveTurn();
+
+            // 3 damage in the first turn, 2 in the second.
+            Assert.AreEqual(5, battle.Enemies[0].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_BattleEnds_DurationDoesNotAdvance()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition("enemy_test", 10));
+            FunctionalCard card = CreateTimedCard(soul, 3, DamageEachTurn(10));
+            PlaceActive(card, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(3, card.RemainingTurns);
+        }
+
+        [Test]
+        public void ResolveTurn_FunctionalCardExpires_TurnResolvedIsRaisedLast()
+        {
+            PlaceActive(CreateTimedCard(soul, 1, HealEachTurn(1)), 0);
+            var raised = new List<string>();
+            battle.Events.CardRemoved += _ => raised.Add("CardRemoved");
+            battle.Events.TurnResolved += _ => raised.Add("TurnResolved");
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { "CardRemoved", "TurnResolved" }, raised);
+        }
+
+        [Test]
+        public void ResolveTurn_CardRemovedListenerEndsBattle_DoesNotRaiseTurnResolved()
+        {
+            battle = CreateBattle(new FakeEnemyDefinition("enemy_test", 10));
+            PlaceActive(CreateTimedCard(soul, 1, HealEachTurn(1)), 0);
+            int raisedCount = 0;
+            battle.Events.TurnResolved += _ => raisedCount++;
+            battle.Events.CardRemoved += _ => battle.Enemies[0].Health.TakeDamage(10);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(0, raisedCount);
+        }
+
         // Queued commands run before the cards
 
         [Test]
@@ -487,9 +606,16 @@ namespace Corpanimente.Tests.Battle
             return new CardProperties(new (PropertyKey, int)[0]);
         }
 
+        // For tests that do not depend on the duration: long enough for one turn.
         private FunctionalCard CreateFunctionalCard(Character owner, params IEffectDefinition[] effects)
         {
-            var properties = new CardProperties(new[] { (PropertyKey.DurationTurns, 3) });
+            return CreateTimedCard(owner, 3, effects);
+        }
+
+        private FunctionalCard CreateTimedCard(
+            Character owner, int durationTurns, params IEffectDefinition[] effects)
+        {
+            var properties = new CardProperties(new[] { (PropertyKey.DurationTurns, durationTurns) });
             return (FunctionalCard)CreateCard(CardCategory.Functional, owner, properties, effects);
         }
 
