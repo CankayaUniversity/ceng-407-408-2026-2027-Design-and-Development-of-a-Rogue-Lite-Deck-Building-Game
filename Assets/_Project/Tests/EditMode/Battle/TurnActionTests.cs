@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Corpanimente.Rules.Battle;
@@ -94,8 +95,7 @@ namespace Corpanimente.Tests.Battle
         [TestCase(EffectKind.AddAttacks)]
         public void ResolveTurn_FunctionalModifierEffect_IsNotRun(EffectKind kind)
         {
-            var modifier = new FakeEffectDefinition(kind, 2, null, EffectTrigger.EachTurn);
-            PlaceActive(CreateFunctionalCard(soul, modifier), 0);
+            PlaceActive(CreateFunctionalCard(soul, ModifierEachTurn(kind, 2)), 0);
 
             Assert.DoesNotThrow(() => battle.ResolveTurn());
         }
@@ -116,12 +116,146 @@ namespace Corpanimente.Tests.Battle
         public void ResolveTurn_InactiveFunctionalCard_DoesNotAct()
         {
             soul.Health.TakeDamage(5);
-            FunctionalCard card = CreateFunctionalCard(soul, HealEachTurn(2));
-            Assert.IsTrue(battle.Slots.TryPlace(card, GetSlot(SlotType.Functional, 0)));
+            PlaceInSlot(CreateFunctionalCard(soul, HealEachTurn(2)), SlotType.Functional, 0);
 
             battle.ResolveTurn();
 
             Assert.AreEqual(5, soul.Health.Current);
+        }
+
+        // Attack cards
+
+        [Test]
+        public void ResolveTurn_AttackCard_HitsAsOftenAsAttacksPerTurn()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 2, DamageEachTurn(3)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(4, battle.Enemies[0].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_FunctionalCards_ActBeforeAttackCards()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(3)), SlotType.Attack, 0);
+            PlaceActive(CreateFunctionalCard(soul, DamageEachTurn(4)), 0);
+            var seenHealth = new List<int>();
+            battle.Enemies[0].Health.Changed += health => seenHealth.Add(health.Current);
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { 6, 3 }, seenHealth);
+        }
+
+        [Test]
+        public void ResolveTurn_AttackCards_ActFromLeftToRight()
+        {
+            // The right card is placed first, so placement order cannot pass this test.
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(2)), SlotType.Attack, 1);
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(1)), SlotType.Attack, 0);
+            var seenHealth = new List<int>();
+            battle.Enemies[0].Health.Changed += health => seenHealth.Add(health.Current);
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { 9, 7 }, seenHealth);
+        }
+
+        [Test]
+        public void ResolveTurn_FirstAttackCardDefeatsEnemy_SecondCardHitsNextEnemy()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(10)), SlotType.Attack, 0);
+            PlaceInSlot(CreateAttackCard(body, 1, DamageEachTurn(3)), SlotType.Attack, 1);
+
+            battle.ResolveTurn();
+
+            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
+            Assert.AreEqual(7, battle.Enemies[1].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_FirstHitDefeatsEnemy_SecondHitOfSameCardHitsNextEnemy()
+        {
+            battle.Enemies[0].Health.TakeDamage(5);
+            PlaceInSlot(CreateAttackCard(soul, 2, DamageEachTurn(6)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
+            Assert.AreEqual(4, battle.Enemies[1].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_AddedDamage_IncreasesEveryHit()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 2, DamageEachTurn(2)), SlotType.Attack, 0);
+            PlaceActive(CreateFunctionalCard(soul, ModifierEachTurn(EffectKind.AddDamage, 1)), 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(4, battle.Enemies[0].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_AddedAttacks_IncreaseNumberOfHits()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(3)), SlotType.Attack, 0);
+            PlaceActive(CreateFunctionalCard(soul, ModifierEachTurn(EffectKind.AddAttacks, 1)), 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(4, battle.Enemies[0].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_AttackCardHealEffect_RunsUnchangedOnEveryHit()
+        {
+            soul.Health.TakeDamage(5);
+            PlaceInSlot(CreateAttackCard(soul, 2, HealEachTurn(2)), SlotType.Attack, 0);
+            PlaceActive(CreateFunctionalCard(soul, ModifierEachTurn(EffectKind.AddDamage, 3)), 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(9, soul.Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_AttackCardOnPlacedEffect_IsNotRun()
+        {
+            var onPlaced = new FakeEffectDefinition(
+                EffectKind.Damage, 3, new FakeDamageType("damage_test"), EffectTrigger.OnPlaced);
+            PlaceInSlot(CreateAttackCard(soul, 1, onPlaced), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+        }
+
+        [Test]
+        public void ResolveTurn_AttackCardWithoutAttacksPerTurn_Throws()
+        {
+            CardInstance card = CreateCard(
+                CardCategory.Attack, soul, CreateNoProperties(), DamageEachTurn(3));
+            PlaceInSlot(card, SlotType.Attack, 0);
+
+            // Missing card data must be visible, not skipped.
+            Assert.Throws<ArgumentException>(() => battle.ResolveTurn());
+        }
+
+        // Defense cards
+
+        [Test]
+        public void ResolveTurn_DefenseCard_ChangesNothing()
+        {
+            CardInstance card = CreateCard(
+                CardCategory.Defense, soul, CreateNoProperties(), DamageEachTurn(3));
+            PlaceInSlot(card, SlotType.Defense, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+            Assert.AreSame(card, GetSlot(SlotType.Defense, 0).Occupant);
         }
 
         // Queued commands run before the cards
@@ -168,6 +302,17 @@ namespace Corpanimente.Tests.Battle
             Assert.AreEqual(7, healthWhenEnded);
         }
 
+        [Test]
+        public void ResolveTurn_HitsLeftAfterLastEnemyFalls_EndsWithVictory()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 3, DamageEachTurn(10)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Victory, battle.Result);
+        }
+
         // Helpers
 
         // The default trigger of FakeEffectDefinition is OnPlaced, so EachTurn is always given.
@@ -182,18 +327,45 @@ namespace Corpanimente.Tests.Battle
             return new FakeEffectDefinition(EffectKind.Heal, amount, null, EffectTrigger.EachTurn);
         }
 
+        private static FakeEffectDefinition ModifierEachTurn(EffectKind kind, int amount)
+        {
+            return new FakeEffectDefinition(kind, amount, null, EffectTrigger.EachTurn);
+        }
+
+        private static CardProperties CreateNoProperties()
+        {
+            return new CardProperties(new (PropertyKey, int)[0]);
+        }
+
         private FunctionalCard CreateFunctionalCard(Character owner, params IEffectDefinition[] effects)
         {
             var properties = new CardProperties(new[] { (PropertyKey.DurationTurns, 3) });
-            var definition = new FakeCardDefinition(
-                "card_functional", CardCategory.Functional, properties, effects, owner.Type);
-            return (FunctionalCard)factory.Create(definition, owner);
+            return (FunctionalCard)CreateCard(CardCategory.Functional, owner, properties, effects);
+        }
+
+        private CardInstance CreateAttackCard(
+            Character owner, int attacksPerTurn, params IEffectDefinition[] effects)
+        {
+            var properties = new CardProperties(new[] { (PropertyKey.AttacksPerTurn, attacksPerTurn) });
+            return CreateCard(CardCategory.Attack, owner, properties, effects);
+        }
+
+        private CardInstance CreateCard(
+            CardCategory category, Character owner, CardProperties properties, params IEffectDefinition[] effects)
+        {
+            var definition = new FakeCardDefinition("card_test", category, properties, effects, owner.Type);
+            return factory.Create(definition, owner);
         }
 
         // Puts the card into the slot without a command, so a test does not depend on the hand.
+        private void PlaceInSlot(CardInstance card, SlotType type, int slotIndex)
+        {
+            Assert.IsTrue(battle.Slots.TryPlace(card, GetSlot(type, slotIndex)));
+        }
+
         private void PlaceActive(FunctionalCard card, int slotIndex)
         {
-            Assert.IsTrue(battle.Slots.TryPlace(card, GetSlot(SlotType.Functional, slotIndex)));
+            PlaceInSlot(card, SlotType.Functional, slotIndex);
             card.BeginActivation();
         }
 

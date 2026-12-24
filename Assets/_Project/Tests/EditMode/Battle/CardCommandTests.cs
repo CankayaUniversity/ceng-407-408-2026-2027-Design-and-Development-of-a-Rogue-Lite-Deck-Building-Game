@@ -46,7 +46,11 @@ namespace Corpanimente.Tests.Battle
 
         private CardInstance AddCard(CardCategory category)
         {
-            var values = new CardProperties(new[] { (PropertyKey.DurationTurns, 3) });
+            var values = new CardProperties(new[]
+            {
+                (PropertyKey.DurationTurns, 3),
+                (PropertyKey.AttacksPerTurn, 1),
+            });
             var card = factory.Create(new FakeCardDefinition("test", category, values, soul.Type), soul);
             battle.Hand.Add(card);
             return card;

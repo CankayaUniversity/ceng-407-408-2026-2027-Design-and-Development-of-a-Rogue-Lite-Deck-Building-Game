@@ -17,6 +17,7 @@ namespace Corpanimente.Rules.Battle
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
         private readonly IRandom random;
         private readonly EffectResolver effectResolver;
+        private readonly AttackCalculator attackCalculator;
 
         // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
@@ -65,6 +66,7 @@ namespace Corpanimente.Rules.Battle
             effectResolver = new EffectResolver(
                 new IEffectHandler[] { new DamageHandler(), new HealHandler() },
                 new BattleTargetSelector());
+            attackCalculator = new AttackCalculator();
 
             Turns = new TurnSystem();
             Events = new BattleEvents();
@@ -200,6 +202,10 @@ namespace Corpanimente.Rules.Battle
         {
             ApplyPendingCommands();
             RunFunctionalCards();
+
+            // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
+            // This call is the only place that decides it, so it can change after playtests.
+            RunAttackCards();
         }
 
         private void RunFunctionalCards()
@@ -232,6 +238,44 @@ namespace Corpanimente.Rules.Battle
         private static bool ChangesAttackCards(IEffectDefinition effect)
         {
             return effect.Kind == EffectKind.AddDamage || effect.Kind == EffectKind.AddAttacks;
+        }
+
+        private void RunAttackCards()
+        {
+            foreach (CardSlot slot in Slots.Slots)
+            {
+                // Defense cards are a BaseCard too, so the slot type decides who attacks.
+                if (slot.Type == SlotType.Attack && slot.Occupant is BaseCard card)
+                {
+                    RunAttackCard(card);
+                }
+            }
+        }
+
+        private void RunAttackCard(BaseCard card)
+        {
+            // Only functional cards have activations, so the activation id is 0.
+            var context = new EffectContext(this, card, card.Owner, null, null, 0);
+            int attackCount = attackCalculator.GetAttackCount(card, Slots);
+
+            for (int i = 0; i < attackCount; i++)
+            {
+                foreach (IEffectDefinition effect in card.Definition.Effects)
+                {
+                    if (effect.Trigger == EffectTrigger.EachTurn)
+                    {
+                        effectResolver.Resolve(GetAttackEffect(effect, card), context);
+                    }
+                }
+            }
+        }
+
+        // Functional cards add only to damage; every other effect of an attack card runs unchanged.
+        private IEffectDefinition GetAttackEffect(IEffectDefinition effect, BaseCard card)
+        {
+            return effect.Kind == EffectKind.Damage
+                ? attackCalculator.GetDamageEffect(effect, card, Slots)
+                : effect;
         }
 
         // A fall outside a step ends the battle at once.
