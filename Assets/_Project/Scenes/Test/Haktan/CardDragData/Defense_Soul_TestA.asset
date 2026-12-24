@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 230e48e857bf7439ab13352bb5a3ada5, type: 3}
+  m_Name: Defense_Soul_TestA
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Content.CardData
+  id: card_test_defense_a
+  displayName: Defense A
+  description: 
+  illustration: {fileID: 0}
+  category: 1
+  eligibleTypes: 00000000
+  initialProperties: []
+  effects: []
