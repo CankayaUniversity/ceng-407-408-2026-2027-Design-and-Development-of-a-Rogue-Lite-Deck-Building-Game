@@ -149,6 +149,7 @@ GameObject:
   - component: {fileID: 6079423388940042844}
   - component: {fileID: 6366118023314588172}
   - component: {fileID: 6233980237316655249}
+  - component: {fileID: 3941746843260218724}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -233,6 +234,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &3941746843260218724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589528932546945203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &843851466187073830
 GameObject:
   m_ObjectHideFlags: 0
@@ -633,6 +648,7 @@ GameObject:
   - component: {fileID: 9068770206055881862}
   - component: {fileID: 4679671788292676205}
   - component: {fileID: 2745855282357152765}
+  - component: {fileID: 8543883022427875909}
   m_Layer: 5
   m_Name: Slot (2)
   m_TagString: Untagged
@@ -717,6 +733,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &8543883022427875909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2737071152923992225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &2882839670294032303
 GameObject:
   m_ObjectHideFlags: 0
@@ -729,6 +759,7 @@ GameObject:
   - component: {fileID: 6209002457349040491}
   - component: {fileID: 8319013308705731652}
   - component: {fileID: 4285968378079624701}
+  - component: {fileID: 7159435978546625757}
   m_Layer: 5
   m_Name: Slot (2)
   m_TagString: Untagged
@@ -813,6 +844,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &7159435978546625757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2882839670294032303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &2891930771785002174
 GameObject:
   m_ObjectHideFlags: 0
@@ -825,6 +870,7 @@ GameObject:
   - component: {fileID: 2010032714876120068}
   - component: {fileID: 2633271520884966591}
   - component: {fileID: 3226530715439875015}
+  - component: {fileID: 8506947841688280469}
   m_Layer: 5
   m_Name: Slot (2)
   m_TagString: Untagged
@@ -909,6 +955,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &8506947841688280469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2891930771785002174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &3402211619396656446
 GameObject:
   m_ObjectHideFlags: 0
@@ -1001,6 +1061,7 @@ GameObject:
   - component: {fileID: 1061010836218362644}
   - component: {fileID: 8172397489604563879}
   - component: {fileID: 8569557164902400260}
+  - component: {fileID: 6530476824323570881}
   m_Layer: 5
   m_Name: Slot (1)
   m_TagString: Untagged
@@ -1085,6 +1146,55 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &6530476824323570881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3576772699275684683}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
+--- !u!1 &4128158596023293784
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1698991734615901752}
+  m_Layer: 5
+  m_Name: DragLayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1698991734615901752
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4128158596023293784}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2964477032051713935}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &4220786702384350107
 GameObject:
   m_ObjectHideFlags: 0
@@ -1096,6 +1206,8 @@ GameObject:
   - component: {fileID: 4163604164916672203}
   - component: {fileID: 69972468390027017}
   - component: {fileID: 2557988330982928863}
+  - component: {fileID: 8987064205204958653}
+  - component: {fileID: 7959380624722420249}
   m_Layer: 5
   m_Name: HandArea
   m_TagString: Untagged
@@ -1160,6 +1272,46 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8987064205204958653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4220786702384350107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_Spacing: 4
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
+--- !u!114 &7959380624722420249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4220786702384350107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dee39d8521ba4fa1ac73589af3eb591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.HandView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &4590855652828926591
 GameObject:
   m_ObjectHideFlags: 0
@@ -1392,6 +1544,7 @@ GameObject:
   - component: {fileID: 6859365081331981265}
   - component: {fileID: 8420791765961459459}
   - component: {fileID: 1101804140256450603}
+  - component: {fileID: 8203315818484743196}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -1476,6 +1629,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &8203315818484743196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5336243355499180436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &5341213659277474858
 GameObject:
   m_ObjectHideFlags: 0
@@ -1574,6 +1741,7 @@ GameObject:
   - component: {fileID: 442523357276601173}
   - component: {fileID: 4661484190667725052}
   - component: {fileID: 6421902830563620028}
+  - component: {fileID: 8189146054222562014}
   m_Layer: 5
   m_Name: Slot (1)
   m_TagString: Untagged
@@ -1658,6 +1826,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &8189146054222562014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5568730491120589317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &5832693037033183922
 GameObject:
   m_ObjectHideFlags: 0
@@ -1745,6 +1927,7 @@ GameObject:
   - component: {fileID: 4464769031156325508}
   - component: {fileID: 3702986357915678599}
   - component: {fileID: 3065799633696446895}
+  - component: {fileID: 5915012102442684489}
   m_Layer: 5
   m_Name: Slot (1)
   m_TagString: Untagged
@@ -1829,6 +2012,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &5915012102442684489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6216691425393896848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &7299782284723737269
 GameObject:
   m_ObjectHideFlags: 0
@@ -2027,6 +2224,7 @@ GameObject:
   - component: {fileID: 8182572862228254819}
   - component: {fileID: 2970665784175907296}
   - component: {fileID: 2273895370389973648}
+  - component: {fileID: 6860820265113547965}
   m_Layer: 5
   m_Name: Slot
   m_TagString: Untagged
@@ -2111,6 +2309,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &6860820265113547965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7677436265452495747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5987c8be31b1463588e9a09c719bcd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.SlotView
+  cardPrefab: {fileID: 1827473679054184591, guid: 4937d478416164cf7b75c1fd04d26bdc, type: 3}
+  dragLayer: {fileID: 1698991734615901752}
 --- !u!1 &7959359489237182546
 GameObject:
   m_ObjectHideFlags: 0
@@ -2269,6 +2481,7 @@ RectTransform:
   - {fileID: 7424519810027985147}
   - {fileID: 7829032189765881531}
   - {fileID: 5896540268605390866}
+  - {fileID: 1698991734615901752}
   - {fileID: 5837085237308702871}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2289,7 +2502,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a26ad56e186a7c5488827720f40ae50d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.TurnClock
-  turnDuration: 0
+  turnDuration: 4
 --- !u!114 &7169690541743130251
 MonoBehaviour:
   m_ObjectHideFlags: 0
