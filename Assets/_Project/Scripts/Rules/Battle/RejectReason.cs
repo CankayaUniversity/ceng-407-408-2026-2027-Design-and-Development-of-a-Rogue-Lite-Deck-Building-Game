@@ -12,6 +12,8 @@ namespace Corpanimente.Rules.Battle
         SlotOccupied = 5,
         SlotTypeMismatch = 6,
         NotEnoughEmptySlots = 7,
-        PileEmpty = 8
+        PileEmpty = 8,
+        SlotEmpty = 9,
+        HandFull = 10
     }
 }
