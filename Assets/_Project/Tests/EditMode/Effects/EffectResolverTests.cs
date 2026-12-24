@@ -45,7 +45,7 @@ namespace Corpanimente.Tests.Effects
 
         private static EffectContext CreateContext(Health target = null)
         {
-            return new EffectContext(null, null, null, target, 0);
+            return new EffectContext(null, null, null, null, target, 0);
         }
 
         private static EffectResolver CreateResolver(ITargetSelector selector)
@@ -200,7 +200,7 @@ namespace Corpanimente.Tests.Effects
                 new FakeTargetSelector(new Health(10)));
 
             var context = new EffectContext(
-                null, null, null, null, 7);
+                null, null, null, null, null, 7);
 
             var effect = new FakeEffectDefinition(
                 EffectKind.Damage, 3,
@@ -212,18 +212,43 @@ namespace Corpanimente.Tests.Effects
         }
 
         [Test]
-        public void Resolve_NullSelectedTarget_ThrowsClearError()
+        public void Resolve_PreservesEnemy()
         {
-            var resolver = CreateResolver(
+            var enemy = new Enemy(new FakeEnemyDefinition("enemy_test", 20));
+            var handler = new RecordingDamageHandler();
+
+            var resolver = new EffectResolver(
+                new IEffectHandler[] { handler },
+                new FakeTargetSelector(new Health(10)));
+
+            var context = new EffectContext(
+                null, null, null, enemy, null, 0);
+
+            var effect = new FakeEffectDefinition(
+                EffectKind.Damage, 3,
+                new FakeDamageType("damage_test"));
+
+            resolver.Resolve(effect, context);
+
+            Assert.AreSame(enemy, handler.ReceivedContext.Enemy);
+        }
+
+        [Test]
+        public void Resolve_NullSelectedTarget_SkipsEffect()
+        {
+            var handler = new RecordingDamageHandler();
+
+            var resolver = new EffectResolver(
+                new IEffectHandler[] { handler },
                 new FakeTargetSelector(null));
 
             var effect = new FakeEffectDefinition(
-                EffectKind.Heal, 3);
+                EffectKind.Damage, 3,
+                new FakeDamageType("damage_test"));
 
-            var exception = Assert.Throws<InvalidOperationException>(
-                () => resolver.Resolve(effect, CreateContext()));
+            resolver.Resolve(effect, CreateContext());
 
-            StringAssert.Contains("no target", exception.Message);
+            Assert.IsNull(handler.ReceivedEffect);
         }
     }
 }

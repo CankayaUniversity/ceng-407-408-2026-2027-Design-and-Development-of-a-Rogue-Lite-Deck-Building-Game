@@ -699,7 +699,7 @@ namespace Corpanimente.Tests.Battle
 
         private static EnemyAction CreateAction(int countdownTurns)
         {
-            return new EnemyAction(new IEffectDefinition[0], countdownTurns);
+            return new EnemyAction(new IEffectDefinition[0], countdownTurns, CharacterType.Soul);
         }
 
         // Every call builds a new battle; CreateSetup always uses the same seed.

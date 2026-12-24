@@ -58,7 +58,7 @@ namespace Corpanimente.Presentation.Testing
             public int MaxHealth => 1;
 
             public IReadOnlyList<EnemyAction> Actions { get; } =
-                new[] { new EnemyAction(Array.Empty<IEffectDefinition>(), 1) };
+                new[] { new EnemyAction(Array.Empty<IEffectDefinition>(), 1, CharacterType.Soul) };
         }
     }
 }
