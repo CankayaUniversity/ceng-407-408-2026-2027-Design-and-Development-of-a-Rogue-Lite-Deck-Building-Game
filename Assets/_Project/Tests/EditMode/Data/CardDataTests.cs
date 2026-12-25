@@ -95,6 +95,7 @@ namespace Corpanimente.Tests.Data
         public void AllCards_InitialProperties_HaveNoDuplicateKeys()
         {
             var invalid = new List<string>();
+
             foreach (CardData card in LoadAllCards())
             {
                 try
@@ -108,6 +109,32 @@ namespace Corpanimente.Tests.Data
             }
 
             Assert.IsEmpty(invalid, "Cards whose initial properties cannot be built:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
+        public void AllAttackCards_HavePositiveAttacksPerTurn()
+        {
+            var invalid = new List<string>();
+
+            foreach (CardData card in LoadAllCards()
+                .Where(card => card.Category == CardCategory.Attack))
+            {
+                try
+                {
+                    int attacks = card.InitialProperties.Get(PropertyKey.AttacksPerTurn);
+
+                    if (attacks < 1)
+                    {
+                        invalid.Add($"{card.name}: AttacksPerTurn must be at least 1, found {attacks}.");
+                    }
+                }
+                catch (ArgumentException exception)
+                {
+                    invalid.Add($"{card.name}: {exception.Message}");
+                }
+            }
+
+            Assert.IsEmpty(invalid, "Attack cards with invalid AttacksPerTurn:\n" + string.Join("\n", invalid));
         }
     }
 }
