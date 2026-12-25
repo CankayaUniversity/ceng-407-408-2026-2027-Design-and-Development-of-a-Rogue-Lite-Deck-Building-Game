@@ -162,5 +162,19 @@ namespace Corpanimente.Tests.Data
 
             Assert.IsEmpty(invalid, "Functional cards with invalid DurationTurns:\n" + string.Join("\n", invalid));
         }
+
+        [Test]
+        public void AllCards_OnlyFunctionalCardsHaveModifierEffects()
+        {
+            var invalid = LoadAllCards()
+                .Where(card => card.Category != CardCategory.Functional)
+                .SelectMany(card => card.Effects.Select((effect, index) => (card, effect, index)))
+                .Where(row => row.effect.Kind == EffectKind.AddDamage
+                           || row.effect.Kind == EffectKind.AddAttacks)
+                .Select(row => $"{row.card.name}: effect {row.index} ({row.effect.Kind}) is only allowed on functional cards, found {row.card.Category}.")
+                .ToList();
+
+            Assert.IsEmpty(invalid, "Modifier effects on non-functional cards:\n" + string.Join("\n", invalid));
+        }
     }
 }
