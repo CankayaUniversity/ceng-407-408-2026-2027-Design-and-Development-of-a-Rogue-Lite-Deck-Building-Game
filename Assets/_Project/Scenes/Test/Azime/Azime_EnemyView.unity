@@ -119,6 +119,129 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &26758928
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 26758930}
+  - component: {fileID: 26758929}
+  m_Layer: 0
+  m_Name: EnemyViewTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &26758929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26758928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f03c01df43b54b6999c175893db9b5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Testing.EnemyViewTest
+  firstEnemyView: {fileID: 1946068554640426596}
+  secondEnemyView: {fileID: 615031327}
+  firstEnemySprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+--- !u!4 &26758930
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26758928}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &615031326
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4856571296532562803, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_Name
+      value: Enemy2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915318197686745944, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8915318197686745944, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+--- !u!114 &615031327 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6967778050150700280, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+  m_PrefabInstance: {fileID: 615031326}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5042769ce51ed46038d6426332e5b593, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.EnemyView
 --- !u!1 &721525457
 GameObject:
   m_ObjectHideFlags: 0
@@ -266,15 +389,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4856571296532562803, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
       propertyPath: m_Name
-      value: EnemyView
+      value: Enemy1
       objectReference: {fileID: 0}
     - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -3
       objectReference: {fileID: 0}
     - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8764713509677748406, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
       propertyPath: m_LocalPosition.z
@@ -321,9 +444,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+--- !u!114 &1946068554640426596 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6967778050150700280, guid: 0dc865c9cf22544e4850ee9e1d65af82, type: 3}
+  m_PrefabInstance: {fileID: 1946068554640426595}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5042769ce51ed46038d6426332e5b593, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.EnemyView
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 721525461}
   - {fileID: 1946068554640426595}
+  - {fileID: 615031326}
+  - {fileID: 26758930}
