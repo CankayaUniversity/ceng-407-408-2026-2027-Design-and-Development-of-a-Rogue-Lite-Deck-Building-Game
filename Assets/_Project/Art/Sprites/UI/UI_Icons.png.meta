@@ -333,10 +333,10 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Icon_Step_Mode
+      name: Icon_Resume
       rect:
         serializedVersion: 2
-        x: 1
+        x: 0
         y: 35
         width: 16
         height: 16
@@ -446,7 +446,7 @@ TextureImporter:
       name: Icon_Turn
       rect:
         serializedVersion: 2
-        x: 91
+        x: 90
         y: 35
         width: 16
         height: 16
@@ -465,7 +465,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Icon_Step_Mod
+      name: Icon_Step_Mode
       rect:
         serializedVersion: 2
         x: 108
@@ -531,7 +531,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Icon_Intent_Attack
+      name: Icon_Flame_Red
       rect:
         serializedVersion: 2
         x: 18
@@ -621,15 +621,15 @@ TextureImporter:
       Icon_Flame_Purple: -3505175322260496196
       Icon_Flame_Teal: -6589995452112104783
       Icon_Functional: -4226872718049967284
-      Icon_Intent_Attack: 5372670759901458928
+      Icon_Flame_Red: 5372670759901458928
       Icon_Mind: 7952763614370864699
       Icon_Pause: -462466937998599627
       Icon_Protection: -6133907437499239528
       Icon_Soul: 3980140487562858156
       Icon_Speed_Down: -5087832738019020740
       Icon_Speed_Up: 8336338978133800832
-      Icon_Step_Mod: -8105583614482094863
-      Icon_Step_Mode: -1575159352736387845
+      Icon_Step_Mode: -8105583614482094863
+      Icon_Resume: -1575159352736387845
       Icon_Tarot: -9021710533849938375
       Icon_Turn: -134399205177501768
   mipmapLimitGroupName: 
