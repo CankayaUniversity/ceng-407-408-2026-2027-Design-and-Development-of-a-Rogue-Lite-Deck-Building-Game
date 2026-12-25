@@ -12,12 +12,52 @@ namespace Corpanimente.Presentation.Testing
 {
     public sealed class EnemyViewTest : MonoBehaviour
     {
+        [SerializeField] private EnemyView firstEnemyView;
+        [SerializeField] private EnemyView secondEnemyView;
+        [SerializeField] private Sprite firstEnemySprite;
+
         private BattleSystem battle;
 
         private void Start()
         {
+            if (firstEnemyView == null || secondEnemyView == null)
+            {
+                Debug.LogError("Both enemy views must be assigned.", this);
+                return;
+            }
+
+            if (firstEnemyView == secondEnemyView)
+            {
+                Debug.LogError("Assign two different enemy views.", this);
+                return;
+            }
+
+            if (firstEnemySprite == null)
+            {
+                Debug.LogError("Assign a sprite for the first enemy.", this);
+                return;
+            }
+
             battle = CreateBattle();
             battle.Start();
+
+            BindEnemyViews();
+        }
+
+        private void BindEnemyViews()
+        {
+            firstEnemyView.Bind(
+                battle.Enemies[0],
+                firstEnemySprite,
+                battle.Events
+            );
+
+            // The second enemy uses the prefab placeholder.
+            secondEnemyView.Bind(
+                battle.Enemies[1],
+                null,
+                battle.Events
+            );
         }
 
         private BattleSystem CreateBattle()
