@@ -136,5 +136,31 @@ namespace Corpanimente.Tests.Data
 
             Assert.IsEmpty(invalid, "Attack cards with invalid AttacksPerTurn:\n" + string.Join("\n", invalid));
         }
+
+        [Test]
+        public void AllFunctionalCards_HavePositiveDurationTurns()
+        {
+            var invalid = new List<string>();
+
+            foreach (CardData card in LoadAllCards()
+                .Where(card => card.Category == CardCategory.Functional))
+            {
+                try
+                {
+                    int duration = card.InitialProperties.Get(PropertyKey.DurationTurns);
+
+                    if (duration < 1)
+                    {
+                        invalid.Add($"{card.name}: DurationTurns must be at least 1, found {duration}.");
+                    }
+                }
+                catch (ArgumentException exception)
+                {
+                    invalid.Add($"{card.name}: {exception.Message}");
+                }
+            }
+
+            Assert.IsEmpty(invalid, "Functional cards with invalid DurationTurns:\n" + string.Join("\n", invalid));
+        }
     }
 }
