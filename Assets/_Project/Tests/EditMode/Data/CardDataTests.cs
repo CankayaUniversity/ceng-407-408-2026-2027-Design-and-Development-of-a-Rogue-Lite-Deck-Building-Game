@@ -95,6 +95,7 @@ namespace Corpanimente.Tests.Data
         public void AllCards_InitialProperties_HaveNoDuplicateKeys()
         {
             var invalid = new List<string>();
+
             foreach (CardData card in LoadAllCards())
             {
                 try
@@ -108,6 +109,72 @@ namespace Corpanimente.Tests.Data
             }
 
             Assert.IsEmpty(invalid, "Cards whose initial properties cannot be built:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
+        public void AllAttackCards_HavePositiveAttacksPerTurn()
+        {
+            var invalid = new List<string>();
+
+            foreach (CardData card in LoadAllCards()
+                .Where(card => card.Category == CardCategory.Attack))
+            {
+                try
+                {
+                    int attacks = card.InitialProperties.Get(PropertyKey.AttacksPerTurn);
+
+                    if (attacks < 1)
+                    {
+                        invalid.Add($"{card.name}: AttacksPerTurn must be at least 1, found {attacks}.");
+                    }
+                }
+                catch (ArgumentException exception)
+                {
+                    invalid.Add($"{card.name}: {exception.Message}");
+                }
+            }
+
+            Assert.IsEmpty(invalid, "Attack cards with invalid AttacksPerTurn:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
+        public void AllFunctionalCards_HavePositiveDurationTurns()
+        {
+            var invalid = new List<string>();
+
+            foreach (CardData card in LoadAllCards()
+                .Where(card => card.Category == CardCategory.Functional))
+            {
+                try
+                {
+                    int duration = card.InitialProperties.Get(PropertyKey.DurationTurns);
+
+                    if (duration < 1)
+                    {
+                        invalid.Add($"{card.name}: DurationTurns must be at least 1, found {duration}.");
+                    }
+                }
+                catch (ArgumentException exception)
+                {
+                    invalid.Add($"{card.name}: {exception.Message}");
+                }
+            }
+
+            Assert.IsEmpty(invalid, "Functional cards with invalid DurationTurns:\n" + string.Join("\n", invalid));
+        }
+
+        [Test]
+        public void AllCards_OnlyFunctionalCardsHaveModifierEffects()
+        {
+            var invalid = LoadAllCards()
+                .Where(card => card.Category != CardCategory.Functional)
+                .SelectMany(card => card.Effects.Select((effect, index) => (card, effect, index)))
+                .Where(row => row.effect.Kind == EffectKind.AddDamage
+                           || row.effect.Kind == EffectKind.AddAttacks)
+                .Select(row => $"{row.card.name}: effect {row.index} ({row.effect.Kind}) is only allowed on functional cards, found {row.card.Category}.")
+                .ToList();
+
+            Assert.IsEmpty(invalid, "Modifier effects on non-functional cards:\n" + string.Join("\n", invalid));
         }
     }
 }
