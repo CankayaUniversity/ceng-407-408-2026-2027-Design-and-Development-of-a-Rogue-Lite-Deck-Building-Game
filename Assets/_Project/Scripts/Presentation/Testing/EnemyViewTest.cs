@@ -16,6 +16,8 @@ namespace Corpanimente.Presentation.Testing
         [SerializeField] private EnemyView secondEnemyView;
         [SerializeField] private Sprite firstEnemySprite;
 
+        private const int DamageAmount = 20;
+
         private BattleSystem battle;
 
         private void Start()
@@ -58,6 +60,23 @@ namespace Corpanimente.Presentation.Testing
                 null,
                 battle.Events
             );
+        }
+
+        public void DamageFirstEnemy()
+        {
+            if (battle == null || battle.Status != BattleStatus.Active)
+            {
+                return;
+            }
+
+            Enemy firstEnemy = battle.Enemies[0];
+
+            if (!firstEnemy.Health.IsAlive)
+            {
+                return;
+            }
+
+            firstEnemy.Health.TakeDamage(DamageAmount);
         }
 
         private BattleSystem CreateBattle()
@@ -135,8 +154,7 @@ namespace Corpanimente.Presentation.Testing
 
             public IReadOnlyList<IEnemyDefinition> Enemies { get; }
 
-            public TestEncounter(
-                IReadOnlyList<IEnemyDefinition> enemies)
+            public TestEncounter(IReadOnlyList<IEnemyDefinition> enemies)
             {
                 Enemies = enemies;
             }
