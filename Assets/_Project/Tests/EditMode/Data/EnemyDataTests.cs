@@ -95,6 +95,20 @@ namespace Corpanimente.Tests.Data
             Assert.IsEmpty(invalidEffects, "Enemy effects with AddDamage or AddAttacks: " + string.Join(", ", invalidEffects));
         }
 
+        [Test]
+        public void EnemyEffects_InDataFolder_DoNotHeal()
+        {
+            // Remove or update this test when enemy healing is supported.
+            var invalidEffects = LoadAllEnemies()
+                .SelectMany(enemy => ReadActions(enemy)
+                    .SelectMany(action => ReadArray(action.FindPropertyRelative("effects")))
+                    .Where(effect => effect.FindPropertyRelative("kind").intValue == (int)EffectKind.Heal)
+                    .Select(effect => $"{enemy.name}: {effect.propertyPath} uses Heal, which is not supported for enemies."))
+                .ToArray();
+
+            Assert.IsEmpty(invalidEffects, "Enemy actions with unsupported Heal effects: " + string.Join(", ", invalidEffects));
+        }
+
         private static bool ChangesAttackCards(int kind)
         {
             return kind == (int)EffectKind.AddDamage || kind == (int)EffectKind.AddAttacks;
