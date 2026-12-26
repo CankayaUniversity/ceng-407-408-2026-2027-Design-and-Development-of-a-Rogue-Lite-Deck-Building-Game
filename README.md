@@ -68,7 +68,7 @@ To run the automated tests, open **Window → General → Test Runner**, select 
 | Team member | Role | Main contributions |
 | --- | --- | --- |
 | [Azime Düzgün](https://github.com/AzimeDuzgun) | Developer | Health bar UI, card effects, placement and removal commands, Unity tests, GitHub Wiki, and Gantt chart |
-| [Ayşen Baştürk](https://github.com/Aysen-b) | Developer and artist | Enemy and encounter definitions, turn clock, battle controls, and data tests |
+| [Ayşen Baştürk](https://github.com/Aysen-b) | Developer and artist | Enemy and encounter definitions, turn clock, battle controls, UI pixel art, and data tests |
 | [Doğa Deniz Türker](https://github.com/dgdnz) | Artist and developer | Character and UI pixel art, sprites, functional card duration, seeded randomness, battle result types, and UML diagrams |
 | [Haktan Gür](https://github.com/haktangur) | Project manager and developer | Project planning, architecture, Unity setup, card and battle systems, targeting, drag and drop, and code review |
 | [Mert Emin Yıldız](https://github.com/yildizMertEmin) | Developer | Turn system, shared slots, enemy behaviour, victory and defeat checks, and battle result screen |
