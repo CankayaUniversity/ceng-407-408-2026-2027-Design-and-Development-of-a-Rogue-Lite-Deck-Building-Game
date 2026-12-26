@@ -52,15 +52,17 @@ namespace Corpanimente.Tests.Data
         }
 
         [Test]
-        public void AllCards_DamageEffects_HaveDamageType()
+        public void AllCards_DamageAndArmorEffects_HaveDamageType()
         {
             var missing = LoadAllCards()
                 .SelectMany(card => card.Effects.Select((effect, index) => (card, effect, index)))
-                .Where(row => row.effect.Kind == EffectKind.Damage && row.effect.DamageType == null)
-                .Select(row => $"{row.card.name}: effect {row.index}")
+                .Where(row => row.effect.Kind == EffectKind.Damage
+                           || row.effect.Kind == EffectKind.Armor)
+                .Where(row => row.effect.DamageType == null)
+                .Select(row => $"{row.card.name}: effect {row.index} ({row.effect.Kind})")
                 .ToList();
 
-            Assert.IsEmpty(missing, "Damage effects without a damage type:\n" + string.Join("\n", missing));
+            Assert.IsEmpty(missing, "Damage or Armor effects without a damage type:\n" + string.Join("\n", missing));
         }
 
         [Test]

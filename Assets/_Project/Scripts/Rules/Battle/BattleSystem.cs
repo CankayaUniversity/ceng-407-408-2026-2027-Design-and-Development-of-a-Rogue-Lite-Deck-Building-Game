@@ -18,6 +18,7 @@ namespace Corpanimente.Rules.Battle
         private readonly IRandom random;
         private readonly EffectResolver effectResolver;
         private readonly AttackCalculator attackCalculator;
+        private readonly DefenseCalculator defenseCalculator;
 
         // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
@@ -67,6 +68,7 @@ namespace Corpanimente.Rules.Battle
                 new IEffectHandler[] { new DamageHandler(), new HealHandler() },
                 new BattleTargetSelector());
             attackCalculator = new AttackCalculator();
+            defenseCalculator = new DefenseCalculator();
 
             Turns = new TurnSystem();
             Events = new BattleEvents();
@@ -305,11 +307,35 @@ namespace Corpanimente.Rules.Battle
             // The countdown decides when an enemy acts, so the trigger of its effects is not read.
             foreach (IEffectDefinition effect in enemy.NextAction.Effects)
             {
-                effectResolver.Resolve(effect, context);
+                effectResolver.Resolve(GetEnemyEffect(effect, enemy), context);
             }
 
             // Only after all effects: the target selector reads the target from NextAction.
             enemy.ChooseNextAction(this, random);
+        }
+
+        // Only enemy damage is reduced by defense cards.
+        private IEffectDefinition GetEnemyEffect(
+            IEffectDefinition effect, Enemy enemy)
+        {
+            if (effect.Kind != EffectKind.Damage)
+            {
+                return effect;
+            }
+
+            CharacterType targetType = enemy.NextAction.TargetCharacter;
+
+            foreach (Character character in Characters)
+            {
+                if (character.Type == targetType)
+                {
+                    return defenseCalculator.GetDamageEffect(
+                        effect, character, Slots);
+                }
+            }
+
+            throw new InvalidOperationException(
+                $"The battle has no character of type {targetType}.");
         }
 
         // Runs after the cards and enemies of the turn, so a card still works in its last turn.
