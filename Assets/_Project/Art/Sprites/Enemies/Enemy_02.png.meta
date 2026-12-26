@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 91d1a74bd6f51994f9d2e51373add809
+guid: a38bdc5beff839e4db276d6131682130
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7933299655501098356
-    second: Enemy _0
+      213: 7723652632321733531
+    second: Enemy2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,12 +100,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Enemy _01
+      name: Enemy_02
       rect:
         serializedVersion: 2
-        x: 0
-        y: 98
-        width: 64
+        x: 2
+        y: 0
+        width: 90
         height: 96
       alignment: 7
       pivot: {x: 0.5, y: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 47d2fd6110eb81e60800000000000000
-      internalID: 7933299655501098356
+      spriteID: b933c0eb52def2b60800000000000000
+      internalID: 7723652632321733531
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 50b1233c23d1a6e49b034ddbd8904834
+    spriteID: 345f97eff8f84614aaac0971e271c1e0
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Enemy _01: 7933299655501098356
+      Enemy_02: 7723652632321733531
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
