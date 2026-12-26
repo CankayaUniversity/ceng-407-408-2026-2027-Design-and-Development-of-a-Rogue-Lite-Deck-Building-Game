@@ -9,6 +9,7 @@ namespace Corpanimente.Rules.Battle
     {
         public event Action<CardInstance, CardSlot> CardPlaced;
         public event Action<CardInstance> CardRemoved;
+        public event Action<CardInstance> CardDrawn;
         public event Action<CommandResult> CommandRejected;
         public event Action<TurnState> TurnStateChanged;
 
@@ -31,6 +32,11 @@ namespace Corpanimente.Rules.Battle
         internal void RaiseCardRemoved(CardInstance card)
         {
             CardRemoved?.Invoke(card);
+        }
+
+        internal void RaiseCardDrawn(CardInstance card)
+        {
+            CardDrawn?.Invoke(card);
         }
 
         internal void RaiseCommandRejected(CommandResult result)

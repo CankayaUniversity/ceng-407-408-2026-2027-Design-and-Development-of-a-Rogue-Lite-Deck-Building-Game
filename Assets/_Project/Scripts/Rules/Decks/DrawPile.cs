@@ -13,6 +13,13 @@ namespace Corpanimente.Rules.Decks
 
         public int Count => pile.Count;
 
+        // Returns the top card without taking it, or null if the pile is empty.
+        // Internal, so the views cannot show the player which card comes next.
+        internal FunctionalCard Peek()
+        {
+            return pile.Count == 0 ? null : pile[0];
+        }
+
         internal FunctionalCard TryDraw()
         {
             if (pile.Count == 0)
