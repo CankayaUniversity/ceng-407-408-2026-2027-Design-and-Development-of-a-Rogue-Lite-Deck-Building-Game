@@ -331,6 +331,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 2324366002114253841}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ShowBattle
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: Corpanimente.App.SceneFlow, Corpanimente
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 6278438397388862692, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
       propertyPath: m_text
       value: Play Again
@@ -452,6 +480,34 @@ PrefabInstance:
     - target: {fileID: 1456091707871141282, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 2324366002114253841}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ShowMainMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: Corpanimente.App.SceneFlow, Corpanimente
+      objectReference: {fileID: 0}
+    - target: {fileID: 4121176813772311236, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 6278438397388862692, guid: 1da22ca2840264d478b859cbcee35f67, type: 3}
       propertyPath: m_text
