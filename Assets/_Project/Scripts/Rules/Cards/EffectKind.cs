@@ -14,6 +14,10 @@ namespace Corpanimente.Rules.Cards
 
         // These two have no effect handler. They only change what attack cards do.
         AddDamage = 5,
-        AddAttacks = 6
+        AddAttacks = 6,
+
+        // Armor reduces incoming damage of the matching type.
+        // It has no effect handler.
+        Armor = 7
     }
 }
