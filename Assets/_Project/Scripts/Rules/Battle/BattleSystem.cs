@@ -191,8 +191,6 @@ namespace Corpanimente.Rules.Battle
             AdvanceFunctionalCards();
 
             // A listener of CardRemoved may have ended the battle.
-
-            // A listener of CardRemoved may have ended the battle.
             if (Status == BattleStatus.Active)
             {
                 ChangeTurnState(Turns.CompleteTurn);
@@ -232,8 +230,6 @@ namespace Corpanimente.Rules.Battle
             ApplyPendingCommands();
             RunFunctionalCards();
             AttackCardProgress.BeginAttacks(Slots);
-
-            // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
 
             // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
             // This call is the only place that decides it, so it can change after playtests.

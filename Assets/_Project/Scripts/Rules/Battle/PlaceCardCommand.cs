@@ -42,7 +42,7 @@ namespace Corpanimente.Rules.Battle
                 return CommandResult.Reject(RejectReason.SlotTypeMismatch);
             }
 
-                        if (!slot.IsEmpty)
+            if (!slot.IsEmpty)
             {
                 return CommandResult.Reject(RejectReason.SlotOccupied);
             }
