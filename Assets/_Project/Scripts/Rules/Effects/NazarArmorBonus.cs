@@ -35,7 +35,7 @@ namespace Corpanimente.Rules.Effects
 
             foreach (Enemy enemy in enemies)
             {
-                if (enemy.Health.IsAlive)
+                if (enemy.IsAlive)
                 {
                     charges = checked(charges + enemy.Nazar.Count);
                 }

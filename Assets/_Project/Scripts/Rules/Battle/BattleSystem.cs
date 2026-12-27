@@ -74,7 +74,9 @@ namespace Corpanimente.Rules.Battle
                 {
                     new DamageHandler(),
                     new HealHandler(),
-                    new GrowNazarHandler()
+                    new GrowNazarHandler(),
+                    new ShiftGearHandler(),
+                    new RaiseFibonacciLimitHandler()
                 },
                 new BattleTargetSelector());
             attackCalculator = new AttackCalculator();
@@ -105,7 +107,9 @@ namespace Corpanimente.Rules.Battle
 
             foreach (Enemy enemy in Enemies)
             {
-                enemy.Health.Died += HandleDied;
+                enemy.GetHealth(CharacterType.Soul).Died += HandleDied;
+                enemy.GetHealth(CharacterType.Body).Died += HandleDied;
+                enemy.GetHealth(CharacterType.Mind).Died += HandleDied;
                 enemy.ChooseNextAction(this, Random);
             }
         }
@@ -184,6 +188,7 @@ namespace Corpanimente.Rules.Battle
                 return;
             }
 
+            AttackCardProgress.EndTurn(Slots, Hand);
             AdvanceFunctionalCards();
 
             // A listener of CardRemoved may have ended the battle.
@@ -225,6 +230,7 @@ namespace Corpanimente.Rules.Battle
 
             ApplyPendingCommands();
             RunFunctionalCards();
+            AttackCardProgress.BeginAttacks(Slots);
 
             // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
             // This call is the only place that decides it, so it can change after playtests.
@@ -364,7 +370,7 @@ namespace Corpanimente.Rules.Battle
             foreach (Enemy enemy in Enemies)
             {
                 // The cards acted first: an enemy that fell to them neither counts down nor acts.
-                if (enemy.Health.IsAlive && enemy.AdvanceCountdown())
+                if (enemy.IsAlive && enemy.AdvanceCountdown())
                 {
                     RunEnemyAction(enemy);
                 }
@@ -507,7 +513,7 @@ namespace Corpanimente.Rules.Battle
         {
             foreach (Enemy enemy in Enemies)
             {
-                if (enemy.Health.IsAlive)
+                if (enemy.IsAlive)
                 {
                     return false;
                 }

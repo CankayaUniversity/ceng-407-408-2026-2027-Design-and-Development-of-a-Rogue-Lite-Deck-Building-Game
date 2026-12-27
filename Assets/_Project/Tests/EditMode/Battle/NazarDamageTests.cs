@@ -59,7 +59,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(89, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(89, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -72,7 +72,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(79, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(79, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -86,7 +86,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(78, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(78, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -99,7 +99,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(95, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(95, battle.Enemies[0].GetHealth(CharacterType.Body).Current);
 
             CollectionAssert.AreEqual(
                 new[] { "attack triggered 0" }, log);
@@ -129,7 +129,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             Assert.AreEqual(5, battle.Enemies[0].Nazar.Count);
-            Assert.AreEqual(85, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(85, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -159,7 +159,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(95, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(95, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
 
             CollectionAssert.AreEqual(
                 new[]
@@ -193,7 +193,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
             battle.ResolveTurn();
 
-            Assert.AreEqual(78, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(78, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
             Assert.AreEqual(3, battle.Enemies[0].Nazar.Count);
         }
 
@@ -208,8 +208,8 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(91, battle.Enemies[0].Health.Current);
-            Assert.AreEqual(100, battle.Enemies[1].Health.Current);
+            Assert.AreEqual(91, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
+            Assert.AreEqual(100, battle.Enemies[1].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -224,8 +224,8 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
-            Assert.AreEqual(81, battle.Enemies[1].Health.Current);
+            Assert.IsFalse(battle.Enemies[0].GetHealth(CharacterType.Soul).IsAlive);
+            Assert.AreEqual(81, battle.Enemies[1].GetHealth(CharacterType.Soul).Current);
         }
 
         private void PlaceJinx(Character owner, int amount)

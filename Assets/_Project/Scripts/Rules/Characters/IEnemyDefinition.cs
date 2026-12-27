@@ -6,7 +6,7 @@ namespace Corpanimente.Rules.Characters
     public interface IEnemyDefinition
     {
         string Id { get; }
-        int MaxHealth { get; }
+        int GetMaxHealth(CharacterType type);
         IReadOnlyList<EnemyAction> Actions { get; }
     }
 }

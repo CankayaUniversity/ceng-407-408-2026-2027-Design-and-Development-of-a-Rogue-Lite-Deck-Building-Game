@@ -13,7 +13,9 @@ namespace Corpanimente.Rules.Effects
             RequireNotNull(attack, nameof(attack));
             RequireNotNull(slots, nameof(slots));
 
-            int attacksPerTurn = attack.Properties.Get(PropertyKey.AttacksPerTurn);
+            int attacksPerTurn = attack.Engine != null
+                ? attack.Engine.AttacksPerTurn
+                : attack.Properties.Get(PropertyKey.AttacksPerTurn);
 
             // A card with 0 attacks never attacks, so added attacks do not change it.
             if (attacksPerTurn == 0)
@@ -35,7 +37,10 @@ namespace Corpanimente.Rules.Effects
                 throw new ArgumentException("Only a damage effect can get added damage.", nameof(effect));
             }
 
-            return new ModifiedEffect(effect, effect.Amount + SumModifiers(EffectKind.AddDamage, attack, slots));
+            // The growing number of a Fibonacci card takes the place of the amount of the effect.
+            int amount = attack.Fibonacci != null ? attack.Fibonacci.Damage : effect.Amount;
+
+            return new ModifiedEffect(effect, amount + SumModifiers(EffectKind.AddDamage, attack, slots));
         }
 
         // The functional cards that change this attack card, from left to right.

@@ -131,7 +131,9 @@ namespace Corpanimente.Tests.Battle
         public void GrowthIgnoresDeadEnemies()
         {
             battle.Enemies[0].Nazar.Add(4);
-            battle.Enemies[0].Health.TakeDamage(10);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).TakeDamage(10);
+            battle.Enemies[0].GetHealth(CharacterType.Body).TakeDamage(10);
+            battle.Enemies[0].GetHealth(CharacterType.Mind).TakeDamage(10);
             battle.Enemies[1].Nazar.Add(2);
             PlaceGrowthCard(50);
 

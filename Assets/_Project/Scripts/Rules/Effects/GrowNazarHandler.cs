@@ -16,7 +16,7 @@ namespace Corpanimente.Rules.Effects
 
             foreach (Enemy enemy in context.Battle.Enemies)
             {
-                if (!enemy.Health.IsAlive || enemy.Nazar.Count == 0)
+                if (!enemy.IsAlive || enemy.Nazar.Count == 0)
                 {
                     continue;
                 }

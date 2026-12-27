@@ -80,7 +80,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             CollectionAssert.IsEmpty(log);
-            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(10, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [TestCaseSource(nameof(PassiveKinds))]
@@ -91,7 +91,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             CollectionAssert.AreEqual(new[] { "attack triggered 0" }, log);
-            Assert.AreEqual(7, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(7, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -115,7 +115,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             CollectionAssert.IsEmpty(log);
-            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(10, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -127,7 +127,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             CollectionAssert.IsEmpty(log);
-            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(10, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -141,7 +141,7 @@ namespace Corpanimente.Tests.Battle
 
             CollectionAssert.AreEqual(
                 new[] { "bonus triggered 0", "other triggered 1", "other triggered 2" }, log);
-            Assert.AreEqual(8, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(8, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         // Helpers. Every card belongs to the soul, because the owner does not matter here.

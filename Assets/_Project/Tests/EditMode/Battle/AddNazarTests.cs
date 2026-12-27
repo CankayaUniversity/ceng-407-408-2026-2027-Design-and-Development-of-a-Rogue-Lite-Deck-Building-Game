@@ -78,7 +78,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             Assert.That(battle.Enemies[0].Nazar.Count, Is.EqualTo(3));
-            Assert.That(battle.Enemies[0].Health.Current, Is.EqualTo(8));
+            Assert.That(battle.Enemies[0].GetHealth(CharacterType.Soul).Current, Is.EqualTo(8));
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             Assert.That(battle.Enemies[0].Nazar.Count, Is.EqualTo(6));
-            Assert.That(battle.Enemies[0].Health.Current, Is.EqualTo(14));
+            Assert.That(battle.Enemies[0].GetHealth(CharacterType.Soul).Current, Is.EqualTo(14));
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace Corpanimente.Tests.Battle
 
             Assert.That(battle.Enemies[0].Nazar.Count, Is.EqualTo(3));
             Assert.That(battle.Enemies[1].Nazar.Count, Is.Zero);
-            Assert.That(battle.Enemies[1].Health.Current, Is.EqualTo(10));
+            Assert.That(battle.Enemies[1].GetHealth(CharacterType.Soul).Current, Is.EqualTo(10));
         }
 
         [Test]
@@ -114,10 +114,10 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.That(battle.Enemies[0].Health.IsAlive, Is.False);
+            Assert.That(battle.Enemies[0].GetHealth(CharacterType.Soul).IsAlive, Is.False);
             Assert.That(battle.Enemies[0].Nazar.Count, Is.EqualTo(3));
 
-            Assert.That(battle.Enemies[1].Health.Current, Is.EqualTo(8));
+            Assert.That(battle.Enemies[1].GetHealth(CharacterType.Soul).Current, Is.EqualTo(8));
             Assert.That(battle.Enemies[1].Nazar.Count, Is.EqualTo(3));
         }
 
@@ -129,7 +129,7 @@ namespace Corpanimente.Tests.Battle
 
             int chargesAtDeath = -1;
 
-            battle.Enemies[0].Health.Died += health =>
+            battle.Enemies[0].GetHealth(CharacterType.Soul).Died += health =>
                 chargesAtDeath = battle.Enemies[0].Nazar.Count;
 
             battle.ResolveTurn();
@@ -147,7 +147,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             Assert.That(battle.Enemies[0].Nazar.Count, Is.Zero);
-            Assert.That(battle.Enemies[0].Health.Current, Is.EqualTo(8));
+            Assert.That(battle.Enemies[0].GetHealth(CharacterType.Soul).Current, Is.EqualTo(8));
         }
     }
 }

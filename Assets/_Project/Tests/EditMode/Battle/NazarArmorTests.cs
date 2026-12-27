@@ -86,7 +86,9 @@ namespace Corpanimente.Tests.Battle
 
             battle.Enemies[0].Nazar.Add(3);
             battle.Enemies[1].Nazar.Add(10);
-            battle.Enemies[1].Health.TakeDamage(100);
+            battle.Enemies[1].GetHealth(CharacterType.Soul).TakeDamage(100);
+            battle.Enemies[1].GetHealth(CharacterType.Body).TakeDamage(100);
+            battle.Enemies[1].GetHealth(CharacterType.Mind).TakeDamage(100);
 
             PlaceAmulet(soul, 10, 4);
 
