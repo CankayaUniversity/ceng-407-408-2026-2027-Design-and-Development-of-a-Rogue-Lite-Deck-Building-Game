@@ -13,8 +13,16 @@ namespace Corpanimente.Presentation.Battle
         // From front to back: Soul, Body, Mind. The backs do not tell which card is on top.
         [SerializeField] private GameObject[] cardBacks;
         [SerializeField] private TMP_Text countText;
+        [SerializeField] private TMP_Text feedbackText;
+        [SerializeField] private GameObject feedbackPanel;
 
         private BattleSystem battle;
+        private int pendingDraws;
+        private bool pendingReshuffle;
+
+        private const float MessageDuration = 1f;
+        private float messageUntil;
+        private bool showingMessage;
 
         public void Bind(BattleSystem newBattle)
         {
@@ -26,8 +34,11 @@ namespace Corpanimente.Presentation.Battle
             Unbind();
 
             battle = newBattle;
+            ClearPending();
             battle.Events.CardDrawn += HandleCardDrawn;
             battle.Events.DiscardRecycled += HandleDiscardRecycled;
+            battle.Events.TurnResolved += HandleTurnResolved;
+            battle.Events.BattleEnded += HandleBattleEnded;
 
             // Draw the current state once; later updates come from the events.
             Refresh();
@@ -35,20 +46,139 @@ namespace Corpanimente.Presentation.Battle
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (battle == null || eventData.button != PointerEventData.InputButton.Left)
+            if (battle == null || battle.Status != BattleStatus.Active ||
+                eventData.button != PointerEventData.InputButton.Left)
             {
                 return;
             }
 
-            // The battle decides if the request is allowed; the events update the screen.
-            if (battle.DrawPile.Count > 0)
+            if (battle.DrawPile.Count == 0)
             {
-                battle.Request(new DrawCardCommand());
+                RequestReshuffle();
+                return;
+            }
+
+            int free = battle.Hand.CountFree(CardCategory.Functional);
+
+            if (pendingDraws >= free)
+            {
+                ShowMessage("Hand full");
+                return;
+            }
+
+            if (pendingDraws >= battle.DrawPile.Count)
+            {
+                return;
+            }
+
+            bool immediate = battle.Turns.State == TurnState.WaitingBetweenTurns;
+            var result = battle.Request(new DrawCardCommand());
+
+            if (result.Accepted && immediate)
+            {
+                ClearPending();
+            }
+
+            if (result.Accepted && !immediate)
+            {
+                pendingDraws++;
+                RefreshFeedback();
+            }
+        }
+
+        private void RequestReshuffle()
+        {
+            if (pendingReshuffle)
+            {
+                return;
+            }
+
+            if (battle.DiscardPile.Count == 0)
+            {
+                ShowMessage("No cards");
+                return;
+            }
+
+            bool immediate = battle.Turns.State == TurnState.WaitingBetweenTurns;
+            var result = battle.Request(new RecycleDiscardCommand());
+
+            if (result.Accepted && immediate)
+            {
+                ClearPending();
+            }
+
+            if (result.Accepted && !immediate)
+            {
+                pendingReshuffle = true;
+                RefreshFeedback();
+            }
+        }
+
+        private void SetFeedback(string message)
+        {
+            if (feedbackText == null)
+            {
+                return;
+            }
+
+            feedbackText.text = message;
+
+            if (feedbackPanel != null)
+            {
+                feedbackPanel.SetActive(!string.IsNullOrEmpty(message));
+            }
+        }
+
+        private void ShowMessage(string message)
+        {
+            SetFeedback(message);
+            showingMessage = true;
+            messageUntil = Time.unscaledTime + MessageDuration;
+        }
+
+        private void Update()
+        {
+            if (showingMessage && Time.unscaledTime >= messageUntil)
+            {
+                RefreshFeedback();
+            }
+        }
+
+        private void RefreshFeedback()
+        {
+            showingMessage = false;
+
+            if (pendingReshuffle)
+            {
+                SetFeedback("Reshuffle\nNext turn");
             }
             else
             {
-                battle.Request(new RecycleDiscardCommand());
+                SetFeedback(pendingDraws > 0
+                    ? $"+{pendingDraws}\nNext turn"
+                    : string.Empty);
             }
+        }
+
+        private void ClearPending(bool keepMessage = false)
+        {
+            pendingDraws = 0;
+            pendingReshuffle = false;
+
+            if (!keepMessage || !showingMessage)
+            {
+                RefreshFeedback();
+            }
+        }
+
+        private void HandleTurnResolved(int turnIndex)
+        {
+            ClearPending(keepMessage: true);
+        }
+
+        private void HandleBattleEnded(BattleResult result)
+        {
+            ClearPending();
         }
 
         private void HandleCardDrawn(CardInstance card)
@@ -82,6 +212,9 @@ namespace Corpanimente.Presentation.Battle
 
             battle.Events.CardDrawn -= HandleCardDrawn;
             battle.Events.DiscardRecycled -= HandleDiscardRecycled;
+            battle.Events.TurnResolved -= HandleTurnResolved;
+            battle.Events.BattleEnded -= HandleBattleEnded;
+            ClearPending();
             battle = null;
         }
 
