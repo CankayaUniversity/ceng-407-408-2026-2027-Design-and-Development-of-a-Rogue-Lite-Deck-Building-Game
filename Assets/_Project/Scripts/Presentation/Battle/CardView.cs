@@ -1,6 +1,7 @@
 using System;
 using Corpanimente.Content;
 using Corpanimente.Rules.Cards;
+using Corpanimente.Rules.Characters;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,10 +13,20 @@ namespace Corpanimente.Presentation.Battle
     public sealed class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         [SerializeField] private Image image;
+        [SerializeField] private Image frameImage;
+        [SerializeField] private Image typeIconImage;
         [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text descriptionText;
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private CardShake shake;
         [SerializeField, Range(0f, 1f)] private float waitingAlpha = 0.5f;
+
+        [SerializeField] private Sprite soulFrame;
+        [SerializeField] private Sprite bodyFrame;
+        [SerializeField] private Sprite mindFrame;
+        [SerializeField] private Sprite attackIcon;
+        [SerializeField] private Sprite defenseIcon;
+        [SerializeField] private Sprite functionalIcon;
 
         // Null while the card cannot be dragged.
         private RectTransform dragLayer;
@@ -35,9 +46,10 @@ namespace Corpanimente.Presentation.Battle
             Card = card ?? throw new ArgumentNullException(nameof(card));
 
             titleText.text = data != null ? data.DisplayName : card.Definition.Id;
-
-            // Without an override the Image shows its own sprite, the placeholder of the prefab.
-            image.overrideSprite = data != null ? data.Illustration : null;
+            descriptionText.text = data != null ? data.Description : string.Empty;
+            frameImage.sprite = GetFrame(card.Owner.Type);
+            typeIconImage.sprite = GetTypeIcon(card.Category);
+            ShowIllustration(data != null ? data.Illustration : null);
         }
 
         // The order is the place of the card in its turn; a later card starts later.
@@ -158,6 +170,43 @@ namespace Corpanimente.Presentation.Battle
             if (IsDragging)
             {
                 ReturnHome();
+            }
+        }
+
+        // An Image without a sprite draws a white box, so it is switched off.
+        private void ShowIllustration(Sprite illustration)
+        {
+            image.sprite = illustration;
+            image.enabled = illustration != null;
+        }
+
+        private Sprite GetFrame(CharacterType owner)
+        {
+            switch (owner)
+            {
+                case CharacterType.Soul:
+                    return soulFrame;
+                case CharacterType.Body:
+                    return bodyFrame;
+                case CharacterType.Mind:
+                    return mindFrame;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(owner), owner, "This owner has no card frame.");
+            }
+        }
+
+        private Sprite GetTypeIcon(CardCategory category)
+        {
+            switch (category)
+            {
+                case CardCategory.Attack:
+                    return attackIcon;
+                case CardCategory.Defense:
+                    return defenseIcon;
+                case CardCategory.Functional:
+                    return functionalIcon;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(category), category, "This category has no card icon.");
             }
         }
 
