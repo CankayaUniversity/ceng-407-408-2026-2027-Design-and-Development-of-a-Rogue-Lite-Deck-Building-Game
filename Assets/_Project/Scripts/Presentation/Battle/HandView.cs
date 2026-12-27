@@ -15,7 +15,7 @@ namespace Corpanimente.Presentation.Battle
         [SerializeField] private CardView cardPrefab;
         [SerializeField] private RectTransform dragLayer;
 
-        // One view for every card in the hand, also while that card is dragged or waits on a slot.
+        // One view for every card in the hand, also while that card is dragged or waits elsewhere.
         private readonly List<CardView> cardViews = new List<CardView>();
 
         private BattleSystem battle;
@@ -33,6 +33,8 @@ namespace Corpanimente.Presentation.Battle
             battle = newBattle;
             battle.Events.CardPlaced += HandleCardPlaced;
             battle.Events.CardRemoved += HandleCardRemoved;
+            battle.Events.CardDrawn += HandleCardDrawn;
+            battle.Events.CardDiscarded += HandleCardDiscarded;
             battle.Events.TurnResolved += HandleTurnResolved;
             battle.Events.BattleEnded += HandleBattleEnded;
 
@@ -75,6 +77,16 @@ namespace Corpanimente.Presentation.Battle
         }
 
         private void HandleCardRemoved(CardInstance card)
+        {
+            Refresh();
+        }
+
+        private void HandleCardDrawn(CardInstance card)
+        {
+            Refresh();
+        }
+
+        private void HandleCardDiscarded(CardInstance card)
         {
             Refresh();
         }
@@ -195,6 +207,8 @@ namespace Corpanimente.Presentation.Battle
 
             battle.Events.CardPlaced -= HandleCardPlaced;
             battle.Events.CardRemoved -= HandleCardRemoved;
+            battle.Events.CardDrawn -= HandleCardDrawn;
+            battle.Events.CardDiscarded -= HandleCardDiscarded;
             battle.Events.TurnResolved -= HandleTurnResolved;
             battle.Events.BattleEnded -= HandleBattleEnded;
             battle = null;
