@@ -10,15 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 230e48e857bf7439ab13352bb5a3ada5, type: 3}
-  m_Name: Attack_Soul_EvilEye
+  m_Name: Functional_Soul_EvilEye
   m_EditorClassIdentifier: Corpanimente::CardData
   id: card_evil_eye
   displayName: Evil Eye
-  description: 
+  description: Nazar +25%
   illustration: {fileID: 0}
-  category: 0
+  category: 2
   eligibleTypes: 00000000
   initialProperties:
-  - key: 0
+  - key: 1
     value: 1
-  effects: []
+  effects:
+  - kind: 9
+    trigger: 1
+    amount: 25
+    damageType: {fileID: 0}
+    actsInEnemyTurn: 0
+    scope: 0
