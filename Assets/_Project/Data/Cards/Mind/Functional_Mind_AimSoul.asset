@@ -10,15 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 230e48e857bf7439ab13352bb5a3ada5, type: 3}
-  m_Name: Attack_Soul_EvilEye
-  m_EditorClassIdentifier: Corpanimente::CardData
-  id: card_evil_eye
-  displayName: Evil Eye
-  description: 
+  m_Name: Functional_Mind_AimSoul
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Content.CardData
+  id: card_aim_soul
+  displayName: 'Aim: Soul'
+  description: All hits hit Soul
   illustration: {fileID: 0}
-  category: 0
-  eligibleTypes: 00000000
+  category: 2
+  eligibleTypes: 02000000
   initialProperties:
-  - key: 0
-    value: 1
-  effects: []
+  - key: 1
+    value: 2
+  effects:
+  - kind: 15
+    trigger: 1
+    amount: 1
+    damageType: {fileID: 0}
+    actsInEnemyTurn: 0
+    scope: 0
