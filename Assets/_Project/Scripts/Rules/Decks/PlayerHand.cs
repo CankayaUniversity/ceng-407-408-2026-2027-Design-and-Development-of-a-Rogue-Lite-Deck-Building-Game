@@ -92,6 +92,11 @@ namespace Corpanimente.Rules.Decks
             }
         }
 
+        public int CountFree(CardCategory category)
+        {
+            return LimitOf(category) - CountOf(category);
+        }
+
         private int CountOf(CardCategory category)
         {
             int count = 0;
@@ -108,7 +113,12 @@ namespace Corpanimente.Rules.Decks
 
         private int LimitOf(CardInstance card)
         {
-            switch (card.Category)
+            return LimitOf(card.Category, nameof(card));
+        }
+
+        private int LimitOf(CardCategory category, string parameterName = "category")
+        {
+            switch (category)
             {
                 case CardCategory.Attack:
                     return attackLimit;
@@ -117,9 +127,9 @@ namespace Corpanimente.Rules.Decks
                 case CardCategory.Functional:
                     return functionalLimit;
                 case CardCategory.Tarot:
-                    throw new ArgumentException("The hand never holds tarots.", nameof(card));
+                    throw new ArgumentException("The hand never holds tarots.", parameterName);
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(card), card.Category, "Unknown card category.");
+                    throw new ArgumentOutOfRangeException(parameterName, category, "Unknown card category.");
             }
         }
     }
