@@ -255,14 +255,17 @@ namespace Corpanimente.Tests.Battle
         // Helpers. Every card belongs to the mind, because the owner does not matter here.
 
         // Resolves the turns and returns the damage that the enemy took in each.
+        // Resolves the turns and returns the damage that the enemy took in each.
         private int[] ResolveTurns(int count)
         {
+            // A card hits the bar with the type of its owner.
+            Health enemyHealth = battle.Enemies[0].GetHealth(mind.Type);
             var damage = new int[count];
             for (int i = 0; i < count; i++)
             {
-                int healthBefore = battle.Enemies[0].Health.Current;
+                int healthBefore = enemyHealth.Current;
                 battle.ResolveTurn();
-                damage[i] = healthBefore - battle.Enemies[0].Health.Current;
+                damage[i] = healthBefore - enemyHealth.Current;
             }
 
             return damage;

@@ -211,14 +211,17 @@ namespace Corpanimente.Tests.Battle
         // Helpers. Every card belongs to the body, because the owner does not matter here.
 
         // Resolves the turns and returns how often the enemy was hit in each. Every hit deals 1 damage.
+        // Resolves the turns and returns how often the enemy was hit in each. Every hit deals 1 damage.
         private int[] ResolveTurns(int count)
         {
+            // A card hits the bar with the type of its owner.
+            Health enemyHealth = battle.Enemies[0].GetHealth(body.Type);
             var attacks = new int[count];
             for (int i = 0; i < count; i++)
             {
-                int healthBefore = battle.Enemies[0].Health.Current;
+                int healthBefore = enemyHealth.Current;
                 battle.ResolveTurn();
-                attacks[i] = healthBefore - battle.Enemies[0].Health.Current;
+                attacks[i] = healthBefore - enemyHealth.Current;
             }
 
             return attacks;

@@ -24,7 +24,7 @@ namespace Corpanimente.Tests.Battle
         private List<string> log;
 
         // Every attack deals 1 damage, so this is also the number of attacks.
-        private int DamageTaken => EnemyHealth - battle.Enemies[0].Health.Current;
+                private int DamageTaken => EnemyHealth - battle.Enemies[0].GetHealth(body.Type).Current;
 
         // One enemy that never acts.
         [SetUp]
