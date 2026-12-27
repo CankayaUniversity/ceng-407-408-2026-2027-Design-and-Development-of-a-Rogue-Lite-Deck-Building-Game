@@ -70,7 +70,13 @@ namespace Corpanimente.Rules.Battle
             DiscardPile = new DiscardPile();
 
             effectResolver = new EffectResolver(
-                new IEffectHandler[] { new DamageHandler(), new HealHandler() },
+                new IEffectHandler[]
+                {
+                    new DamageHandler(),
+                    new HealHandler(),
+                    new ShiftGearHandler(),
+                    new RaiseFibonacciLimitHandler()
+                },
                 new BattleTargetSelector());
             attackCalculator = new AttackCalculator();
             defenseCalculator = new DefenseCalculator();
@@ -181,6 +187,7 @@ namespace Corpanimente.Rules.Battle
                 return;
             }
 
+            AttackCardProgress.EndTurn(Slots, Hand);
             AdvanceFunctionalCards();
 
             // A listener of CardRemoved may have ended the battle.
@@ -222,6 +229,7 @@ namespace Corpanimente.Rules.Battle
 
             ApplyPendingCommands();
             RunFunctionalCards();
+            AttackCardProgress.BeginAttacks(Slots);
 
             // Trial rule: attack cards act in every turn, also in a turn in which an enemy acts.
             // This call is the only place that decides it, so it can change after playtests.
