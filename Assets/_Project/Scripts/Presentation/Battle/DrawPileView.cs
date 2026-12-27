@@ -14,6 +14,7 @@ namespace Corpanimente.Presentation.Battle
         [SerializeField] private GameObject[] cardBacks;
         [SerializeField] private TMP_Text countText;
         [SerializeField] private TMP_Text feedbackText;
+        [SerializeField] private GameObject feedbackPanel;
 
         private BattleSystem battle;
         private int pendingDraws;
@@ -113,7 +114,7 @@ namespace Corpanimente.Presentation.Battle
             }
         }
 
-        private void ShowMessage(string message)
+        private void SetFeedback(string message)
         {
             if (feedbackText == null)
             {
@@ -121,6 +122,16 @@ namespace Corpanimente.Presentation.Battle
             }
 
             feedbackText.text = message;
+
+            if (feedbackPanel != null)
+            {
+                feedbackPanel.SetActive(!string.IsNullOrEmpty(message));
+            }
+        }
+
+        private void ShowMessage(string message)
+        {
+            SetFeedback(message);
             showingMessage = true;
             messageUntil = Time.unscaledTime + MessageDuration;
         }
@@ -137,35 +148,32 @@ namespace Corpanimente.Presentation.Battle
         {
             showingMessage = false;
 
-            if (feedbackText == null)
-            {
-                return;
-            }
-
             if (pendingReshuffle)
             {
-                feedbackText.text = "Reshuffle\nNext turn";
-            }
-            else if (pendingDraws > 0)
-            {
-                feedbackText.text = $"+{pendingDraws}\nNext turn";
+                SetFeedback("Reshuffle\nNext turn");
             }
             else
             {
-                feedbackText.text = string.Empty;
+                SetFeedback(pendingDraws > 0
+                    ? $"+{pendingDraws}\nNext turn"
+                    : string.Empty);
             }
         }
 
-        private void ClearPending()
+        private void ClearPending(bool keepMessage = false)
         {
             pendingDraws = 0;
             pendingReshuffle = false;
-            RefreshFeedback();
+
+            if (!keepMessage || !showingMessage)
+            {
+                RefreshFeedback();
+            }
         }
 
         private void HandleTurnResolved(int turnIndex)
         {
-            ClearPending();
+            ClearPending(keepMessage: true);
         }
 
         private void HandleBattleEnded(BattleResult result)
