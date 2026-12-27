@@ -10,6 +10,7 @@ namespace Corpanimente.Rules.Characters
         public IEnemyDefinition Definition { get; }
         public Health Health { get; }
         public IEnemyBehavior Behavior { get; }
+        public NazarCharges Nazar { get; } = new NazarCharges();
 
         // Null if no action has been chosen or the enemy has no actions.
         public EnemyAction NextAction { get; private set; }
