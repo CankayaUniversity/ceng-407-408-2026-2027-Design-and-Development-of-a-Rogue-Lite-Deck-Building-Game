@@ -50,6 +50,44 @@ namespace Corpanimente.Presentation.Battle
             frameImage.sprite = GetFrame(card.Owner.Type);
             typeIconImage.sprite = GetTypeIcon(card.Category);
             ShowIllustration(data != null ? data.Illustration : null);
+
+            RefreshValues();
+        }
+
+        // Read dynamic card values without changing the battle rules.
+        public void RefreshValues()
+        {
+            if (!(Card is BaseCard baseCard))
+            {
+                return;
+            }
+
+            EngineState engine = baseCard.Engine;
+
+            if (engine != null)
+            {
+                if (engine.IsStalled)
+                {
+                    string unit = engine.StallTurnsLeft == 1 ? "turn" : "turns";
+                    descriptionText.text =
+                        $"Stalled\n{engine.StallTurnsLeft} {unit}";
+                }
+                else
+                {
+                    descriptionText.text =
+                        $"Gear\n{engine.Gear}/{engine.MaxGear}";
+                }
+
+                return;
+            }
+
+            FibonacciState fibonacci = baseCard.Fibonacci;
+
+            if (fibonacci != null)
+            {
+                descriptionText.text =
+                    $"DMG {fibonacci.Damage}\nLimit {fibonacci.Limit}";
+            }
         }
 
         // The order is the place of the card in its turn; a later card starts later.

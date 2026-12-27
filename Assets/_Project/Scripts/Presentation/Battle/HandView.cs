@@ -124,6 +124,7 @@ namespace Corpanimente.Presentation.Battle
                     cardView.transform.SetAsLastSibling();
                 }
 
+                cardView.RefreshValues();
                 UpdateDragging(cardView);
             }
         }
