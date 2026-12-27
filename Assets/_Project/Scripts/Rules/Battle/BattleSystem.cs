@@ -70,7 +70,13 @@ namespace Corpanimente.Rules.Battle
             DiscardPile = new DiscardPile();
 
             effectResolver = new EffectResolver(
-                new IEffectHandler[] { new DamageHandler(), new HealHandler(), new ShiftGearHandler() },
+                new IEffectHandler[]
+                {
+                    new DamageHandler(),
+                    new HealHandler(),
+                    new ShiftGearHandler(),
+                    new RaiseFibonacciLimitHandler()
+                },
                 new BattleTargetSelector());
             attackCalculator = new AttackCalculator();
             defenseCalculator = new DefenseCalculator();

@@ -37,7 +37,10 @@ namespace Corpanimente.Rules.Effects
                 throw new ArgumentException("Only a damage effect can get added damage.", nameof(effect));
             }
 
-            return new ModifiedEffect(effect, effect.Amount + SumModifiers(EffectKind.AddDamage, attack, slots));
+            // The growing number of a Fibonacci card takes the place of the amount of the effect.
+            int amount = attack.Fibonacci != null ? attack.Fibonacci.Damage : effect.Amount;
+
+            return new ModifiedEffect(effect, amount + SumModifiers(EffectKind.AddDamage, attack, slots));
         }
 
         // The functional cards that change this attack card, from left to right.

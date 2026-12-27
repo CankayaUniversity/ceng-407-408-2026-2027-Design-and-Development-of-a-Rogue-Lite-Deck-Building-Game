@@ -20,7 +20,9 @@ namespace Corpanimente.Rules.Battle
         {
             foreach (CardSlot slot in slots.Slots)
             {
-                (slot.Occupant as BaseCard)?.Engine?.EndTurn();
+                var card = slot.Occupant as BaseCard;
+                card?.Engine?.EndTurn();
+                card?.Fibonacci?.EndTurn();
             }
 
             // A stall also goes on while the card is in the hand.
