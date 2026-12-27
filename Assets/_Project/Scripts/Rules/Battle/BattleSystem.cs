@@ -396,7 +396,7 @@ namespace Corpanimente.Rules.Battle
             }
 
             Character target = GetCharacter(enemy.NextAction.TargetCharacter);
-            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots);
+            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots, Enemies);
 
             // A character that already fell in this turn has nothing left to protect.
             if (target.Health.IsAlive)
