@@ -26,8 +26,8 @@ namespace Corpanimente.Tests.Characters
             var enemy = new Enemy(definition);
 
             Assert.AreSame(definition, enemy.Definition);
-            Assert.AreEqual(20, enemy.Health.Maximum);
-            Assert.AreEqual(20, enemy.Health.Current);
+            Assert.AreEqual(20, enemy.GetHealth(CharacterType.Soul).Maximum);
+            Assert.AreEqual(20, enemy.GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -43,10 +43,10 @@ namespace Corpanimente.Tests.Characters
             var first = new Enemy(definition);
             var second = new Enemy(definition);
 
-            first.Health.TakeDamage(5);
+            first.GetHealth(CharacterType.Soul).TakeDamage(5);
 
-            Assert.AreEqual(15, first.Health.Current);
-            Assert.AreEqual(20, second.Health.Current);
+            Assert.AreEqual(15, first.GetHealth(CharacterType.Soul).Current);
+            Assert.AreEqual(20, second.GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]

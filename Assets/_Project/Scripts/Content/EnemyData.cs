@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -13,14 +14,34 @@ namespace Corpanimente.Content
 
         [SerializeField] private string id;
         [SerializeField] private string displayName;
-        [SerializeField] private int maxHealth = 1;
+        [SerializeField] private int soulMaxHealth = 1;
+        [SerializeField] private int bodyMaxHealth = 1;
+        [SerializeField] private int mindMaxHealth = 1;
         [SerializeField] private Sprite sprite;
         [SerializeField] private List<EnemyActionData> actions = new List<EnemyActionData>();
 
         public string Id => id;
         public string DisplayName => displayName;
-        public int MaxHealth => maxHealth;
         public Sprite Sprite => sprite;
+
+
+        public int GetMaxHealth(CharacterType type)
+        {
+            switch (type)
+            {
+                case CharacterType.Soul:
+                    return soulMaxHealth;
+
+                case CharacterType.Body:
+                    return bodyMaxHealth;
+
+                case CharacterType.Mind:
+                    return mindMaxHealth;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(type));
+            }
+        }
 
         public IReadOnlyList<EnemyAction> Actions =>
             actions.Select(action => action.ToEnemyAction()).ToArray();

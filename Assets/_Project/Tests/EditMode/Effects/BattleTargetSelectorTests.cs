@@ -34,26 +34,32 @@ namespace Corpanimente.Tests.Effects
 
             Health target = selector.SelectTarget(CreateDamage(), CreateCardContext(battle, soul));
 
-            Assert.AreSame(battle.Enemies[0].Health, target);
+            Assert.AreSame(battle.Enemies[0].GetHealth(CharacterType.Soul), target);
         }
 
         [Test]
         public void SelectTarget_CardDamageFirstEnemyDead_ReturnsNextLivingEnemy()
         {
             BattleSystem battle = CreateBattle(CreateEnemy("enemy_first"), CreateEnemy("enemy_second"));
-            battle.Enemies[0].Health.TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Body).TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Mind).TakeDamage(20);
 
             Health target = selector.SelectTarget(CreateDamage(), CreateCardContext(battle, soul));
 
-            Assert.AreSame(battle.Enemies[1].Health, target);
+            Assert.AreSame(battle.Enemies[1].GetHealth(CharacterType.Soul), target);
         }
 
         [Test]
         public void SelectTarget_CardDamageNoLivingEnemy_ReturnsNull()
         {
             BattleSystem battle = CreateBattle(CreateEnemy("enemy_first"), CreateEnemy("enemy_second"));
-            battle.Enemies[0].Health.TakeDamage(20);
-            battle.Enemies[1].Health.TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Body).TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Mind).TakeDamage(20);
+            battle.Enemies[1].GetHealth(CharacterType.Soul).TakeDamage(20);
+            battle.Enemies[1].GetHealth(CharacterType.Body).TakeDamage(20);
+            battle.Enemies[1].GetHealth(CharacterType.Mind).TakeDamage(20);
 
             Health target = selector.SelectTarget(CreateDamage(), CreateCardContext(battle, soul));
 
@@ -64,12 +70,14 @@ namespace Corpanimente.Tests.Effects
         public void Resolve_CardDamageNoLivingEnemy_ChangesNoHealth()
         {
             BattleSystem battle = CreateBattle(CreateEnemy("enemy_test"));
-            battle.Enemies[0].Health.TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Body).TakeDamage(20);
+            battle.Enemies[0].GetHealth(CharacterType.Mind).TakeDamage(20);
             var resolver = new EffectResolver(new IEffectHandler[] { new DamageHandler() }, selector);
 
             resolver.Resolve(CreateDamage(), CreateCardContext(battle, soul));
 
-            Assert.AreEqual(0, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(0, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
             Assert.AreEqual(10, soul.Health.Current);
             Assert.AreEqual(10, body.Health.Current);
             Assert.AreEqual(10, mind.Health.Current);

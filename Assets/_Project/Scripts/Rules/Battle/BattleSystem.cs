@@ -106,7 +106,9 @@ namespace Corpanimente.Rules.Battle
 
             foreach (Enemy enemy in Enemies)
             {
-                enemy.Health.Died += HandleDied;
+                enemy.GetHealth(CharacterType.Soul).Died += HandleDied;
+                enemy.GetHealth(CharacterType.Body).Died += HandleDied;
+                enemy.GetHealth(CharacterType.Mind).Died += HandleDied;
                 enemy.ChooseNextAction(this, Random);
             }
         }
@@ -366,7 +368,7 @@ namespace Corpanimente.Rules.Battle
             foreach (Enemy enemy in Enemies)
             {
                 // The cards acted first: an enemy that fell to them neither counts down nor acts.
-                if (enemy.Health.IsAlive && enemy.AdvanceCountdown())
+                if (enemy.IsAlive && enemy.AdvanceCountdown())
                 {
                     RunEnemyAction(enemy);
                 }
@@ -509,7 +511,7 @@ namespace Corpanimente.Rules.Battle
         {
             foreach (Enemy enemy in Enemies)
             {
-                if (enemy.Health.IsAlive)
+                if (enemy.IsAlive)
                 {
                     return false;
                 }

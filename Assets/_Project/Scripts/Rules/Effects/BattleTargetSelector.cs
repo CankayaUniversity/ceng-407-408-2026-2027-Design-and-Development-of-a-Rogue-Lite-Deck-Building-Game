@@ -27,7 +27,7 @@ namespace Corpanimente.Rules.Effects
                 case EffectKind.Damage:
                     return isEnemyEffect
                         ? FindNamedCharacter(context.Battle, context.Enemy)
-                        : FindFirstLivingEnemy(context.Battle);
+                        : FindFirstAvailableBar(context.Battle, context.Owner.Type);
 
                 case EffectKind.Heal:
                     if (isEnemyEffect)
@@ -44,14 +44,17 @@ namespace Corpanimente.Rules.Effects
             }
         }
 
-        // Returns null when every enemy is dead; EffectResolver then skips the effect.
-        private static Health FindFirstLivingEnemy(BattleSystem battle)
+        // Skip enemies whose matching health bar is empty.
+        private static Health FindFirstAvailableBar(
+            BattleSystem battle, CharacterType type)
         {
             foreach (Enemy enemy in battle.Enemies)
             {
-                if (enemy.Health.IsAlive)
+                Health health = enemy.GetHealth(type);
+
+                if (health.IsAlive)
                 {
-                    return enemy.Health;
+                    return health;
                 }
             }
 

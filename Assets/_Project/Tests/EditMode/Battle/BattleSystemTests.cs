@@ -643,7 +643,7 @@ namespace Corpanimente.Tests.Battle
 
             var battle = new BattleSystem(CreateSetup());
 
-            Assert.AreEqual(20, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(20, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
             Assert.IsNull(battle.Enemies[0].NextAction);
         }
 
