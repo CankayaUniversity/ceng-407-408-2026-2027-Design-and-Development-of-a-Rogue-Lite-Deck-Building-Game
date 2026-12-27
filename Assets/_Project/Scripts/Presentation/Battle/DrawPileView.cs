@@ -13,6 +13,7 @@ namespace Corpanimente.Presentation.Battle
         // From front to back: Soul, Body, Mind. The backs do not tell which card is on top.
         [SerializeField] private GameObject[] cardBacks;
         [SerializeField] private TMP_Text countText;
+        [SerializeField] private TMP_Text feedbackText;
 
         private BattleSystem battle;
         private int pendingDraws;
@@ -28,6 +29,7 @@ namespace Corpanimente.Presentation.Battle
             Unbind();
 
             battle = newBattle;
+            ClearPending();
             battle.Events.CardDrawn += HandleCardDrawn;
             battle.Events.DiscardRecycled += HandleDiscardRecycled;
             battle.Events.TurnResolved += HandleTurnResolved;
@@ -69,6 +71,7 @@ namespace Corpanimente.Presentation.Battle
             if (result.Accepted && !immediate)
             {
                 pendingDraws++;
+                RefreshFeedback();
             }
         }
 
@@ -85,6 +88,28 @@ namespace Corpanimente.Presentation.Battle
             if (result.Accepted && !immediate)
             {
                 pendingReshuffle = true;
+                RefreshFeedback();
+            }
+        }
+
+        private void RefreshFeedback()
+        {
+            if (feedbackText == null)
+            {
+                return;
+            }
+
+            if (pendingReshuffle)
+            {
+                feedbackText.text = "Reshuffle\nNext turn";
+            }
+            else if (pendingDraws > 0)
+            {
+                feedbackText.text = $"+{pendingDraws}\nNext turn";
+            }
+            else
+            {
+                feedbackText.text = string.Empty;
             }
         }
 
@@ -92,6 +117,7 @@ namespace Corpanimente.Presentation.Battle
         {
             pendingDraws = 0;
             pendingReshuffle = false;
+            RefreshFeedback();
         }
 
         private void HandleTurnResolved(int turnIndex)
