@@ -369,7 +369,7 @@ namespace Corpanimente.Rules.Battle
             // The countdown decides when an enemy acts, so the trigger of its effects is not read.
             foreach (IEffectDefinition effect in enemy.NextAction.Effects)
             {
-                effectResolver.Resolve(GetEnemyEffect(effect, enemy), context);
+                RunEnemyEffect(effect, enemy, context);
             }
 
             // Only after all effects: the target selector reads the target from NextAction.
@@ -377,27 +377,47 @@ namespace Corpanimente.Rules.Battle
         }
 
         // Only enemy damage is reduced by defense cards.
-        private IEffectDefinition GetEnemyEffect(
-            IEffectDefinition effect, Enemy enemy)
+        private void RunEnemyEffect(IEffectDefinition effect, Enemy enemy, EffectContext context)
         {
             if (effect.Kind != EffectKind.Damage)
             {
-                return effect;
+                effectResolver.Resolve(effect, context);
+                return;
             }
 
-            CharacterType targetType = enemy.NextAction.TargetCharacter;
+            Character target = GetCharacter(enemy.NextAction.TargetCharacter);
+            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots);
 
+            // A character that already fell in this turn has nothing left to protect.
+            if (target.Health.IsAlive)
+            {
+                ReportDefense(effect, reduced, target);
+            }
+
+            effectResolver.Resolve(reduced, context);
+        }
+
+        // Small armor can be lost in rounding; then the cards tried but changed nothing.
+        private void ReportDefense(IEffectDefinition hit, IEffectDefinition reduced, Character target)
+        {
+            bool hasReduced = reduced.Amount < hit.Amount;
+            foreach (BaseCard card in defenseCalculator.GetProtectingCards(hit, target, Slots))
+            {
+                ReportTrigger(card, true, hasReduced);
+            }
+        }
+
+        private Character GetCharacter(CharacterType type)
+        {
             foreach (Character character in Characters)
             {
-                if (character.Type == targetType)
+                if (character.Type == type)
                 {
-                    return defenseCalculator.GetDamageEffect(
-                        effect, character, Slots);
+                    return character;
                 }
             }
 
-            throw new InvalidOperationException(
-                $"The battle has no character of type {targetType}.");
+            throw new InvalidOperationException($"The battle has no character of type {type}.");
         }
 
         // Runs after the cards and enemies of the turn, so a card still works in its last turn.

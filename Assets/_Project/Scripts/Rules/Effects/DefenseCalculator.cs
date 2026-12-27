@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Characters;
 using Corpanimente.Rules.Slots;
@@ -13,18 +14,15 @@ namespace Corpanimente.Rules.Effects
             Character target,
             SlotArea slots)
         {
-            RequireNotNull(effect, nameof(effect));
+            RequireDamage(effect);
             RequireNotNull(target, nameof(target));
             RequireNotNull(slots, nameof(slots));
 
-            if (effect.Kind != EffectKind.Damage)
+            long armor = 0;
+            foreach (BaseCard card in FindProtectingCards(effect.DamageType, target, slots))
             {
-                throw new ArgumentException(
-                    "Only a damage effect can be reduced by armor.",
-                    nameof(effect));
+                armor += SumArmorOfCard(card, effect.DamageType);
             }
-
-            long armor = SumArmor(effect, target, slots);
 
             if (armor == 0)
             {
@@ -40,16 +38,29 @@ namespace Corpanimente.Rules.Effects
             return new ModifiedEffect(effect, reducedDamage);
         }
 
-        private static long SumArmor(
-            IEffectDefinition damage,
+        // The defense cards whose armor counts against this damage, from left to right.
+        public IReadOnlyList<BaseCard> GetProtectingCards(
+            IEffectDefinition effect,
             Character target,
             SlotArea slots)
         {
-            long sum = 0;
+            RequireDamage(effect);
+            RequireNotNull(target, nameof(target));
+            RequireNotNull(slots, nameof(slots));
 
-            if (damage.DamageType == null)
+            return FindProtectingCards(effect.DamageType, target, slots);
+        }
+
+        private static List<BaseCard> FindProtectingCards(
+            IDamageType damageType,
+            Character target,
+            SlotArea slots)
+        {
+            var cards = new List<BaseCard>();
+
+            if (damageType == null)
             {
-                return sum;
+                return cards;
             }
 
             foreach (CardSlot slot in slots.Slots)
@@ -57,13 +68,14 @@ namespace Corpanimente.Rules.Effects
                 if (slot.Type == SlotType.Defense
                     && slot.Occupant is BaseCard card
                     && card.Owner == target
-                    && card.Definition.Category == CardCategory.Defense)
+                    && card.Definition.Category == CardCategory.Defense
+                    && SumArmorOfCard(card, damageType) > 0)
                 {
-                    sum += SumArmorOfCard(card, damage.DamageType);
+                    cards.Add(card);
                 }
             }
 
-            return sum;
+            return cards;
         }
 
         private static long SumArmorOfCard(
@@ -84,6 +96,18 @@ namespace Corpanimente.Rules.Effects
             }
 
             return sum;
+        }
+
+        private static void RequireDamage(IEffectDefinition effect)
+        {
+            RequireNotNull(effect, nameof(effect));
+
+            if (effect.Kind != EffectKind.Damage)
+            {
+                throw new ArgumentException(
+                    "Only a damage effect can be reduced by armor.",
+                    nameof(effect));
+            }
         }
 
         private static void RequireNotNull(
