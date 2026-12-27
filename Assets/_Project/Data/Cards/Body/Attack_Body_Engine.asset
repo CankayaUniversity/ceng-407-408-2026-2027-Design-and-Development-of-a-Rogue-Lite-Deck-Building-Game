@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_engine
   displayName: Engine
   description: 8 DMG x gear
-  illustration: {fileID: 0}
+  illustration: {fileID: -475562513058848595, guid: 5b4229ba387c2c14b8fb4ccb87cdf5ba, type: 3}
   category: 0
   eligibleTypes: 01000000
   initialProperties:

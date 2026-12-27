@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_nazar
   displayName: Nazar
   description: 10 DMG x2 +1 nazar
-  illustration: {fileID: 0}
+  illustration: {fileID: 8894682685946398937, guid: bb25d1da415308346958ebd3747af08a, type: 3}
   category: 0
   eligibleTypes: 00000000
   initialProperties:

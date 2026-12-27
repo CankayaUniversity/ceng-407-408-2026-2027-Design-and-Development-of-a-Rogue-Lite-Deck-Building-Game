@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_iron_mind
   displayName: Iron Mind
   description: Half dmg if guarded
-  illustration: {fileID: 0}
+  illustration: {fileID: 3810642043528726204, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 1
   eligibleTypes: 02000000
   initialProperties: []

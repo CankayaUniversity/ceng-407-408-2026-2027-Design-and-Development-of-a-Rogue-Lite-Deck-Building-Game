@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_devoted
   displayName: Devoted
   description: +1 hit to attacks
-  illustration: {fileID: 0}
+  illustration: {fileID: -625760347699264042, guid: bb25d1da415308346958ebd3747af08a, type: 3}
   category: 2
   eligibleTypes: 00000000
   initialProperties:

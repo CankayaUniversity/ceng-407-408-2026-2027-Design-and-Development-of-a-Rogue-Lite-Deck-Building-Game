@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_mind_heal
   displayName: Mind Heal
   description: +5 health 3 turns
-  illustration: {fileID: 0}
+  illustration: {fileID: 2113772494500814067, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 2
   eligibleTypes: 02000000
   initialProperties:

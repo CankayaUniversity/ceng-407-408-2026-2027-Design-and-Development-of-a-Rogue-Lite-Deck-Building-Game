@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_aim_mind
   displayName: 'Aim: Mind'
   description: All hits hit Mind
-  illustration: {fileID: 0}
+  illustration: {fileID: -1436886883301213305, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 2
   eligibleTypes: 02000000
   initialProperties:

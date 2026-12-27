@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_recursive
   displayName: Recursive
   description: Fibonacci limit up
-  illustration: {fileID: 0}
+  illustration: {fileID: 5853957993160405964, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 2
   eligibleTypes: 02000000
   initialProperties:

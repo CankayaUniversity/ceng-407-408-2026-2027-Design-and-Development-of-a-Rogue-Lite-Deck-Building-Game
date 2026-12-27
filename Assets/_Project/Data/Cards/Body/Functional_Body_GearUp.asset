@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_gear_up
   displayName: Gear Up
   description: Engine gear +1
-  illustration: {fileID: 0}
+  illustration: {fileID: 5888901233639987345, guid: 5b4229ba387c2c14b8fb4ccb87cdf5ba, type: 3}
   category: 2
   eligibleTypes: 01000000
   initialProperties:
