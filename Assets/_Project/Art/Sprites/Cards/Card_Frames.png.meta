@@ -96,11 +96,24 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Card_Frame_Defense
+      name: Card_Frame_Soul
       rect:
         serializedVersion: 2
         x: 0
@@ -122,7 +135,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Card_Frame_Attack
+      name: Card_Frame_Body
       rect:
         serializedVersion: 2
         x: 66
@@ -144,7 +157,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Card_Frame_Functional
+      name: Card_Frame_Mind
       rect:
         serializedVersion: 2
         x: 132
@@ -181,9 +194,9 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":96.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":2.0,"y":2.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Card_Frame_Attack: 1277941112
-      Card_Frame_Defense: -4827831429282828059
-      Card_Frame_Functional: -1276009902
+      Card_Frame_Body: 1277941112
+      Card_Frame_Mind: -1276009902
+      Card_Frame_Soul: -4827831429282828059
       Card_Frames_3: 1214718535
       Card_Frames_4: 1928576191
       Card_Frames_5: -1505721085
