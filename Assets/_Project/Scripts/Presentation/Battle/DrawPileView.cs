@@ -19,6 +19,10 @@ namespace Corpanimente.Presentation.Battle
         private int pendingDraws;
         private bool pendingReshuffle;
 
+        private const float MessageDuration = 1f;
+        private float messageUntil;
+        private bool showingMessage;
+
         public void Bind(BattleSystem newBattle)
         {
             if (newBattle == null)
@@ -57,6 +61,7 @@ namespace Corpanimente.Presentation.Battle
 
             if (pendingDraws >= free)
             {
+                ShowMessage("Hand full");
                 return;
             }
 
@@ -68,6 +73,11 @@ namespace Corpanimente.Presentation.Battle
             bool immediate = battle.Turns.State == TurnState.WaitingBetweenTurns;
             var result = battle.Request(new DrawCardCommand());
 
+            if (result.Accepted && immediate)
+            {
+                ClearPending();
+            }
+
             if (result.Accepted && !immediate)
             {
                 pendingDraws++;
@@ -77,13 +87,24 @@ namespace Corpanimente.Presentation.Battle
 
         private void RequestReshuffle()
         {
-            if (pendingReshuffle || battle.DiscardPile.Count == 0)
+            if (pendingReshuffle)
             {
+                return;
+            }
+
+            if (battle.DiscardPile.Count == 0)
+            {
+                ShowMessage("No cards");
                 return;
             }
 
             bool immediate = battle.Turns.State == TurnState.WaitingBetweenTurns;
             var result = battle.Request(new RecycleDiscardCommand());
+
+            if (result.Accepted && immediate)
+            {
+                ClearPending();
+            }
 
             if (result.Accepted && !immediate)
             {
@@ -92,8 +113,30 @@ namespace Corpanimente.Presentation.Battle
             }
         }
 
+        private void ShowMessage(string message)
+        {
+            if (feedbackText == null)
+            {
+                return;
+            }
+
+            feedbackText.text = message;
+            showingMessage = true;
+            messageUntil = Time.unscaledTime + MessageDuration;
+        }
+
+        private void Update()
+        {
+            if (showingMessage && Time.unscaledTime >= messageUntil)
+            {
+                RefreshFeedback();
+            }
+        }
+
         private void RefreshFeedback()
         {
+            showingMessage = false;
+
             if (feedbackText == null)
             {
                 return;
