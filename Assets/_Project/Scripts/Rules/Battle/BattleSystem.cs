@@ -15,7 +15,6 @@ namespace Corpanimente.Rules.Battle
     {
         // Accepted commands that wait for the turn boundary, in the order they were requested.
         private readonly List<IBattleCommand> pendingCommands = new List<IBattleCommand>();
-        private readonly IRandom random;
         private readonly EffectResolver effectResolver;
         private readonly AttackCalculator attackCalculator;
         private readonly DefenseCalculator defenseCalculator;
@@ -36,6 +35,9 @@ namespace Corpanimente.Rules.Battle
         public IReadOnlyList<Enemy> Enemies { get; }
         public BattleEvents Events { get; }
 
+        // Internal: only the rules may use it. A view that read a number would change the battle.
+        internal IRandom Random { get; }
+
         public BattleSystem(BattleSetup setup)
         {
             if (setup == null)
@@ -46,7 +48,7 @@ namespace Corpanimente.Rules.Battle
             // Every starting card is checked before anything is built.
             CheckOwners(setup);
 
-            random = setup.Random;
+            Random = setup.Random;
 
             // BattleSetup already holds read-only copies, so the list can be shared.
             Characters = setup.Characters;
@@ -85,6 +87,9 @@ namespace Corpanimente.Rules.Battle
 
             Status = BattleStatus.Active;
 
+            // Before the enemies choose, so their actions do not change the card order of a seed.
+            DrawPile.Shuffle(Random);
+
             foreach (Character character in Characters)
             {
                 character.Health.Died += HandleDied;
@@ -93,7 +98,7 @@ namespace Corpanimente.Rules.Battle
             foreach (Enemy enemy in Enemies)
             {
                 enemy.Health.Died += HandleDied;
-                enemy.ChooseNextAction(this, random);
+                enemy.ChooseNextAction(this, Random);
             }
         }
 
@@ -311,7 +316,7 @@ namespace Corpanimente.Rules.Battle
             }
 
             // Only after all effects: the target selector reads the target from NextAction.
-            enemy.ChooseNextAction(this, random);
+            enemy.ChooseNextAction(this, Random);
         }
 
         // Only enemy damage is reduced by defense cards.

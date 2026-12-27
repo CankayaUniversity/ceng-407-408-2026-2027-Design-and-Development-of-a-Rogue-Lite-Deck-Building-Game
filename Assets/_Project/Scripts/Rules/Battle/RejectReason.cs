@@ -14,6 +14,8 @@ namespace Corpanimente.Rules.Battle
         NotEnoughEmptySlots = 7,
         PileEmpty = 8,
         SlotEmpty = 9,
-        HandFull = 10
+        HandFull = 10,
+        CardCannotBeDiscarded = 11,
+        DrawPileNotEmpty = 12
     }
 }

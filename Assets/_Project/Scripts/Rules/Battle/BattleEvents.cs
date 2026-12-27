@@ -9,6 +9,13 @@ namespace Corpanimente.Rules.Battle
     {
         public event Action<CardInstance, CardSlot> CardPlaced;
         public event Action<CardInstance> CardRemoved;
+        public event Action<CardInstance> CardDrawn;
+
+        // Only for a card discarded from the hand. A card that leaves a slot raises CardRemoved.
+        public event Action<CardInstance> CardDiscarded;
+
+        // All cards of the discard pile went back to the draw pile.
+        public event Action DiscardRecycled;
         public event Action<CommandResult> CommandRejected;
         public event Action<TurnState> TurnStateChanged;
 
@@ -31,6 +38,21 @@ namespace Corpanimente.Rules.Battle
         internal void RaiseCardRemoved(CardInstance card)
         {
             CardRemoved?.Invoke(card);
+        }
+
+        internal void RaiseCardDrawn(CardInstance card)
+        {
+            CardDrawn?.Invoke(card);
+        }
+
+        internal void RaiseCardDiscarded(CardInstance card)
+        {
+            CardDiscarded?.Invoke(card);
+        }
+
+        internal void RaiseDiscardRecycled()
+        {
+            DiscardRecycled?.Invoke();
         }
 
         internal void RaiseCommandRejected(CommandResult result)

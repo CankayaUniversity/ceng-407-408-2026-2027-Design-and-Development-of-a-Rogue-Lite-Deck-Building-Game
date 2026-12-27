@@ -18,16 +18,16 @@ namespace Corpanimente.App
         private const int DefenseSlots = 3;
         private const int FunctionalSlots = 3;
 
-        private const int AttackHandLimit = 2;
-        private const int DefenseHandLimit = 2;
+        private const int AttackHandLimit = 3;
+        private const int DefenseHandLimit = 3;
         private const int FunctionalHandLimit = 5;
-
-        // BattleSetup needs a random source, but nothing in this battle is random yet.
-        private const int RandomSeed = 1;
 
         [Header("Battle data")]
         [SerializeField] private EncounterData encounter;
         [SerializeField] private List<CardData> startingHand = new List<CardData>();
+        [SerializeField] private List<CardData> startingDrawPile = new List<CardData>();
+        [SerializeField, Tooltip("The same seed always gives the same card order. 0 gives every battle a new seed.")]
+        private int randomSeed = 1;
         [SerializeField] private int soulMaxHealth;
         [SerializeField] private int bodyMaxHealth;
         [SerializeField] private int mindMaxHealth;
@@ -36,6 +36,8 @@ namespace Corpanimente.App
         // Its slots must be in the order of SlotArea: attack, defense, functional.
         [SerializeField] private Transform slotRows;
         [SerializeField] private HandView handView;
+        [SerializeField] private DrawPileView drawPileView;
+        [SerializeField] private DiscardPileView discardPileView;
 
         [Header("Health bars")]
         [SerializeField] private HealthView soulHealthView;
@@ -66,12 +68,14 @@ namespace Corpanimente.App
 
             var battle = new BattleSystem(CreateSetup(new[] { soul, body, mind }));
 
-            // Started before the views are bound: enemies choose their first action here,
-            // and requests are rejected until the battle is active.
+            // Started before the views are bound: the draw pile is shuffled and enemies choose
+            // their first action here, and requests are rejected until the battle is active.
             battle.Start();
 
             BindSlots(battle);
             handView.Bind(battle);
+            drawPileView.Bind(battle);
+            discardPileView.Bind(battle);
             soulHealthView.Bind(soul.Health);
             bodyHealthView.Bind(body.Health);
             mindHealthView.Bind(mind.Health);
@@ -85,25 +89,38 @@ namespace Corpanimente.App
 
         private BattleSetup CreateSetup(Character[] characters)
         {
+            // One factory for the hand and the draw pile, so every card gets its own id.
+            var factory = new CardFactory();
+            List<CardInstance> handCards = CreateCards(startingHand, factory, characters);
+            List<CardInstance> drawPileCards = CreateCards(startingDrawPile, factory, characters);
+
             return new BattleSetup(
                 characters,
                 encounter,
-                new SeededRandom(RandomSeed),
+                new SeededRandom(ChooseSeed()),
                 attackSlots: AttackSlots,
                 defenseSlots: DefenseSlots,
                 functionalSlots: FunctionalSlots,
                 attackHandLimit: AttackHandLimit,
                 defenseHandLimit: DefenseHandLimit,
                 functionalHandLimit: FunctionalHandLimit,
-                startingHand: CreateHand(characters),
-                startingDrawPile: Array.Empty<FunctionalCard>());
+                startingHand: handCards,
+
+                // FindProblems already checked that every card of the draw pile is functional.
+                startingDrawPile: drawPileCards.Cast<FunctionalCard>().ToList());
         }
 
-        private List<CardInstance> CreateHand(Character[] characters)
+        // The full name is needed, because System has a Random class too.
+        private int ChooseSeed()
         {
-            var factory = new CardFactory();
+            return randomSeed != 0 ? randomSeed : UnityEngine.Random.Range(1, int.MaxValue);
+        }
+
+        private static List<CardInstance> CreateCards(
+            List<CardData> cardData, CardFactory factory, Character[] characters)
+        {
             var cards = new List<CardInstance>();
-            foreach (CardData data in startingHand)
+            foreach (CardData data in cardData)
             {
                 cards.Add(factory.Create(data, FindOwner(data, characters)));
             }
@@ -166,6 +183,8 @@ namespace Corpanimente.App
             RequireReference(encounter, nameof(encounter), problems);
             RequireReference(slotRows, nameof(slotRows), problems);
             RequireReference(handView, nameof(handView), problems);
+            RequireReference(drawPileView, nameof(drawPileView), problems);
+            RequireReference(discardPileView, nameof(discardPileView), problems);
             RequireReference(soulHealthView, nameof(soulHealthView), problems);
             RequireReference(bodyHealthView, nameof(bodyHealthView), problems);
             RequireReference(mindHealthView, nameof(mindHealthView), problems);
@@ -177,18 +196,31 @@ namespace Corpanimente.App
             RequirePositive(bodyMaxHealth, nameof(bodyMaxHealth), problems);
             RequirePositive(mindMaxHealth, nameof(mindMaxHealth), problems);
 
-            CheckStartingHand(problems);
+            CheckStartingCards(problems);
             CheckSlotViews(problems);
             CheckEnemies(problems);
 
             return problems;
         }
 
-        private void CheckStartingHand(List<string> problems)
+        private void CheckStartingCards(List<string> problems)
         {
             if (startingHand.Any(card => card == null))
             {
                 problems.Add($"{nameof(startingHand)} has an empty entry.");
+            }
+
+            if (startingDrawPile.Any(card => card == null))
+            {
+                problems.Add($"{nameof(startingDrawPile)} has an empty entry.");
+            }
+
+            foreach (CardData card in startingDrawPile)
+            {
+                if (card != null && card.Category != CardCategory.Functional)
+                {
+                    problems.Add($"{nameof(startingDrawPile)} has {card.name}, which is not a functional card.");
+                }
             }
         }
 

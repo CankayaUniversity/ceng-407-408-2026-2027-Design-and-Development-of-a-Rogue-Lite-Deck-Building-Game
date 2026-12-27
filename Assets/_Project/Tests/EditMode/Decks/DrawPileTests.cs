@@ -31,6 +31,27 @@ namespace Corpanimente.Tests.Decks
         }
 
         [Test]
+        public void Peek_EmptyPile_ReturnsNull()
+        {
+            var pile = new DrawPile();
+
+            Assert.IsNull(pile.Peek());
+        }
+
+        [Test]
+        public void Peek_CardsInPile_ReturnsTopCardAndKeepsIt()
+        {
+            var pile = new DrawPile();
+            var cards = CreateCards(factory, 2);
+            pile.Receive(cards);
+
+            FunctionalCard top = pile.Peek();
+
+            Assert.AreSame(cards[0], top);
+            CollectionAssert.AreEqual(cards, DrawAll(pile));
+        }
+
+        [Test]
         public void Receive_Cards_IncreasesCount()
         {
             var pile = new DrawPile();
