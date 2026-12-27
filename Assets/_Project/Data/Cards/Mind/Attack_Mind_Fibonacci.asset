@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_fibonacci
   displayName: Fibonacci
   description: Grows each turn
-  illustration: {fileID: 0}
+  illustration: {fileID: 122757272524295351, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 0
   eligibleTypes: 02000000
   initialProperties:

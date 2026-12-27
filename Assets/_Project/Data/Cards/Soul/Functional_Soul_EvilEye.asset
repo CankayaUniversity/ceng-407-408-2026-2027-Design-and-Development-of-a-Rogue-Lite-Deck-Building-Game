@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_evil_eye
   displayName: Evil Eye
   description: Nazar +25%
-  illustration: {fileID: 0}
+  illustration: {fileID: 3242922969454421593, guid: bb25d1da415308346958ebd3747af08a, type: 3}
   category: 2
   eligibleTypes: 00000000
   initialProperties:

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_aim_soul
   displayName: 'Aim: Soul'
   description: All hits hit Soul
-  illustration: {fileID: 0}
+  illustration: {fileID: 941561922671423462, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 2
   eligibleTypes: 02000000
   initialProperties:

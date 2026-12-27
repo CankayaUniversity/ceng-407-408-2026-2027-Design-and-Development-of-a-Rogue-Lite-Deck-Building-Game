@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_serenity
   displayName: Serenity
   description: Mind takes Soul dmg
-  illustration: {fileID: 0}
+  illustration: {fileID: 9086019747375319923, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 2
   eligibleTypes: 02000000
   initialProperties:

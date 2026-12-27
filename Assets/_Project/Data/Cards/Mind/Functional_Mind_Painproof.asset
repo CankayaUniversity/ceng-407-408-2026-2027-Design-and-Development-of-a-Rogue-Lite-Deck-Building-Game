@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_painproof
   displayName: Painproof
   description: Mind takes Body dmg
-  illustration: {fileID: 0}
+  illustration: {fileID: -6438015012171306591, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 2
   eligibleTypes: 02000000
   initialProperties:

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_amulet
   displayName: Amulet
   description: 20 armor +1/nazar
-  illustration: {fileID: 0}
+  illustration: {fileID: 2013367470711206680, guid: bb25d1da415308346958ebd3747af08a, type: 3}
   category: 1
   eligibleTypes: 00000000
   initialProperties: []

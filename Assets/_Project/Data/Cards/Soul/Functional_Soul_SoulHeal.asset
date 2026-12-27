@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_soul_heal
   displayName: Soul Heal
   description: +5 health 3 turns
-  illustration: {fileID: 0}
+  illustration: {fileID: 4341688504470030922, guid: bb25d1da415308346958ebd3747af08a, type: 3}
   category: 2
   eligibleTypes: 00000000
   initialProperties:

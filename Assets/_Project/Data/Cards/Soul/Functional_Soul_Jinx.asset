@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_jinx
   displayName: Jinx
   description: Nazar x2 as damage
-  illustration: {fileID: 0}
+  illustration: {fileID: -890775535433854782, guid: bb25d1da415308346958ebd3747af08a, type: 3}
   category: 2
   eligibleTypes: 00000000
   initialProperties:

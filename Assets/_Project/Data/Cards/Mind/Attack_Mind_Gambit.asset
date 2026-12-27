@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_gambit
   displayName: Gambit
   description: Enables Aim cards
-  illustration: {fileID: 0}
+  illustration: {fileID: -2204178687816798554, guid: 8982bf3f27ebc3544aceb8f90a0986f1, type: 3}
   category: 0
   eligibleTypes: 02000000
   initialProperties:

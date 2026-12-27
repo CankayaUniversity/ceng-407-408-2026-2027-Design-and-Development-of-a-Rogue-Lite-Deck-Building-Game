@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_body_heal
   displayName: Body Heal
   description: +5 health 3 turns
-  illustration: {fileID: 0}
+  illustration: {fileID: 3026523523209056420, guid: 5b4229ba387c2c14b8fb4ccb87cdf5ba, type: 3}
   category: 2
   eligibleTypes: 01000000
   initialProperties:

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: card_symmetry
   displayName: Symmetry
   description: 50 armor even +25%
-  illustration: {fileID: 0}
+  illustration: {fileID: 8174223795769428132, guid: 5b4229ba387c2c14b8fb4ccb87cdf5ba, type: 3}
   category: 1
   eligibleTypes: 01000000
   initialProperties: []
