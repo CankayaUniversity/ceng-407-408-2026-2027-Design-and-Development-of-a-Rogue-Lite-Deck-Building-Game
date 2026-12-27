@@ -248,7 +248,7 @@ namespace Corpanimente.Rules.Battle
 
             foreach (IEffectDefinition effect in card.Definition.Effects)
             {
-                if (effect.Trigger == EffectTrigger.EachTurn && !ChangesAttackCards(effect))
+                if (RunsEachTurn(effect))
                 {
                     hasRun = true;
                     hasChanged |= effectResolver.Resolve(effect, context);
@@ -258,10 +258,10 @@ namespace Corpanimente.Rules.Battle
             ReportTrigger(card, hasRun, hasChanged);
         }
 
-        // These effects have no handler: they do nothing on their own and only change attack cards.
-        private static bool ChangesAttackCards(IEffectDefinition effect)
+        // Passive effects are skipped here: they have no handler and do nothing on their own.
+        private static bool RunsEachTurn(IEffectDefinition effect)
         {
-            return effect.Kind == EffectKind.AddDamage || effect.Kind == EffectKind.AddAttacks;
+            return effect.Trigger == EffectTrigger.EachTurn && !EffectResolver.IsPassive(effect.Kind);
         }
 
         private void RunAttackCards()
@@ -294,7 +294,7 @@ namespace Corpanimente.Rules.Battle
 
                 foreach (IEffectDefinition effect in card.Definition.Effects)
                 {
-                    if (effect.Trigger == EffectTrigger.EachTurn)
+                    if (RunsEachTurn(effect))
                     {
                         hasRun = true;
                         hasChanged |= effectResolver.Resolve(GetAttackEffect(effect, card), context);

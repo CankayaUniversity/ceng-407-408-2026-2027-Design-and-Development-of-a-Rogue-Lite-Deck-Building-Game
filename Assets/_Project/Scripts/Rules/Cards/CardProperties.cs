@@ -32,6 +32,12 @@ namespace Corpanimente.Rules.Cards
             this.values = values;
         }
 
+        // For properties that only some cards have. Get throws when the key is missing.
+        public bool Contains(PropertyKey key)
+        {
+            return values.ContainsKey(key);
+        }
+
         public int Get(PropertyKey key)
         {
             if (!values.TryGetValue(key, out int value))

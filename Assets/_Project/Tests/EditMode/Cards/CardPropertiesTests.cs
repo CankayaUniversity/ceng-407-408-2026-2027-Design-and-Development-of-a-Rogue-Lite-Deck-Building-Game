@@ -79,5 +79,21 @@ namespace Corpanimente.Tests.Cards
 
             Assert.Throws<ArgumentException>(() => properties.With(PropertyKey.DurationTurns, 3));
         }
+
+        [Test]
+        public void Contains_ExistingKeyWithValueZero_ReturnsTrue()
+        {
+            var properties = new CardProperties(new[] { (PropertyKey.AttacksPerTurn, 0) });
+
+            Assert.IsTrue(properties.Contains(PropertyKey.AttacksPerTurn));
+        }
+
+        [Test]
+        public void Contains_MissingKey_ReturnsFalse()
+        {
+            var properties = new CardProperties(new[] { (PropertyKey.AttacksPerTurn, 1) });
+
+            Assert.IsFalse(properties.Contains(PropertyKey.DurationTurns));
+        }
     }
 }

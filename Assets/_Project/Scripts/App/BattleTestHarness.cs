@@ -18,7 +18,7 @@ namespace Corpanimente.App
         private const int DefenseSlots = 3;
         private const int FunctionalSlots = 3;
 
-        private const int AttackHandLimit = 3;
+        private const int AttackHandLimit = 4;
         private const int DefenseHandLimit = 3;
         private const int FunctionalHandLimit = 5;
 

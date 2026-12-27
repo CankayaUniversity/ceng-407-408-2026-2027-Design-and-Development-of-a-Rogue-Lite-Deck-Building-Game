@@ -125,9 +125,13 @@ namespace Corpanimente.Tests.Data
                 {
                     int attacks = card.InitialProperties.Get(PropertyKey.AttacksPerTurn);
 
-                    if (attacks < 1)
+                    // The only exception: a card with AimCarrier may have 0 attacks.
+                    bool isAimCarrier = card.Effects.Any(effect => effect.Kind == EffectKind.AimCarrier);
+                    int minimum = isAimCarrier ? 0 : 1;
+
+                    if (attacks < minimum)
                     {
-                        invalid.Add($"{card.name}: AttacksPerTurn must be at least 1, found {attacks}.");
+                        invalid.Add($"{card.name}: AttacksPerTurn must be at least {minimum}, found {attacks}.");
                     }
                 }
                 catch (ArgumentException exception)

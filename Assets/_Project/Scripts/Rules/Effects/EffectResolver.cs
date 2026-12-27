@@ -91,5 +91,30 @@ namespace Corpanimente.Rules.Effects
 
             return handler.Apply(effect, resolvedContext);
         }
+
+        // Passive kinds have no handler and are never run on their own.
+        // This is the only place that decides which kinds are passive.
+        public static bool IsPassive(EffectKind kind)
+        {
+            switch (kind)
+            {
+                case EffectKind.AddDamage:
+                case EffectKind.AddAttacks:
+                case EffectKind.Armor:
+                case EffectKind.NazarDamage:
+                case EffectKind.NazarArmor:
+                case EffectKind.AimCarrier:
+                case EffectKind.AimSoul:
+                case EffectKind.AimBody:
+                case EffectKind.AimMind:
+                case EffectKind.MindGuard:
+                case EffectKind.GuardSoul:
+                case EffectKind.GuardBody:
+                case EffectKind.EvenSlotsArmor:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 }
