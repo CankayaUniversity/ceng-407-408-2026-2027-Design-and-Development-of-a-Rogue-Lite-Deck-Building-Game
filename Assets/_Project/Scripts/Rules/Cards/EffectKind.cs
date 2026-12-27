@@ -18,6 +18,21 @@ namespace Corpanimente.Rules.Cards
 
         // Armor reduces incoming damage of the matching type.
         // It has no effect handler.
-        Armor = 7
+        Armor = 7,
+
+        AddNazar = 8,
+        GrowNazar = 9,
+        NazarDamage = 10,
+        NazarArmor = 11,
+        ShiftGear = 12,
+        RaiseFibonacciLimit = 13,
+        AimCarrier = 14,
+        AimSoul = 15,
+        AimBody = 16,
+        AimMind = 17,
+        MindGuard = 18,
+        GuardSoul = 19,
+        GuardBody = 20,
+        EvenSlotsArmor = 21
     }
 }

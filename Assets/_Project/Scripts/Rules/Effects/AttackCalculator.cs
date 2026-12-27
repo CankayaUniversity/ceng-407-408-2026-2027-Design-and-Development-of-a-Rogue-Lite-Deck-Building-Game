@@ -13,8 +13,15 @@ namespace Corpanimente.Rules.Effects
             RequireNotNull(attack, nameof(attack));
             RequireNotNull(slots, nameof(slots));
 
-            return attack.Properties.Get(PropertyKey.AttacksPerTurn)
-                + SumModifiers(EffectKind.AddAttacks, attack, slots);
+            int attacksPerTurn = attack.Properties.Get(PropertyKey.AttacksPerTurn);
+
+            // A card with 0 attacks never attacks, so added attacks do not change it.
+            if (attacksPerTurn == 0)
+            {
+                return 0;
+            }
+
+            return attacksPerTurn + SumModifiers(EffectKind.AddAttacks, attack, slots);
         }
 
         public IEffectDefinition GetDamageEffect(IEffectDefinition effect, BaseCard attack, SlotArea slots)
@@ -66,7 +73,7 @@ namespace Corpanimente.Rules.Effects
             return false;
         }
 
-        // Added damage needs a damage effect; added attacks repeat every effect of the card.
+        // Added damage needs a damage effect; added attacks repeat every effect that is run.
         private static bool HasSomethingToChange(EffectKind modifierKind, BaseCard attack)
         {
             if (modifierKind != EffectKind.AddDamage && modifierKind != EffectKind.AddAttacks)
@@ -77,6 +84,7 @@ namespace Corpanimente.Rules.Effects
             foreach (IEffectDefinition effect in attack.Definition.Effects)
             {
                 if (effect.Trigger == EffectTrigger.EachTurn
+                    && !EffectResolver.IsPassive(effect.Kind)
                     && (modifierKind == EffectKind.AddAttacks || effect.Kind == EffectKind.Damage))
                 {
                     return true;

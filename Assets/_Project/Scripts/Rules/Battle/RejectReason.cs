@@ -16,6 +16,9 @@ namespace Corpanimente.Rules.Battle
         SlotEmpty = 9,
         HandFull = 10,
         CardCannotBeDiscarded = 11,
-        DrawPileNotEmpty = 12
+        DrawPileNotEmpty = 12,
+        CardNotUsable = 13,
+        CardConflict = 14,
+        CardLocked = 15
     }
 }

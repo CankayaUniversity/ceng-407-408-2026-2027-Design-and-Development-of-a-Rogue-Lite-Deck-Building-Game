@@ -31,15 +31,41 @@ namespace Corpanimente.Tests.Effects
         private sealed class RecordingDamageHandler : IEffectHandler
         {
             public EffectKind Kind => EffectKind.Damage;
+            public bool NeedsTarget => true;
 
             public IEffectDefinition ReceivedEffect { get; private set; }
             public EffectContext ReceivedContext { get; private set; }
 
-            public void Apply(
+            public bool Apply(
                 IEffectDefinition effect, EffectContext context)
             {
                 ReceivedEffect = effect;
                 ReceivedContext = context;
+                return false;
+            }
+        }
+
+        // Changes nothing, so only its own answer can decide the result of Resolve.
+        private sealed class FixedAnswerHandler : IEffectHandler
+        {
+            private readonly bool answer;
+
+            public EffectKind Kind => EffectKind.Upgrade;
+            public bool NeedsTarget { get; }
+
+            public EffectContext ReceivedContext { get; private set; }
+
+            public FixedAnswerHandler(bool needsTarget, bool answer)
+            {
+                NeedsTarget = needsTarget;
+                this.answer = answer;
+            }
+
+            public bool Apply(
+                IEffectDefinition effect, EffectContext context)
+            {
+                ReceivedContext = context;
+                return answer;
             }
         }
 
@@ -249,6 +275,91 @@ namespace Corpanimente.Tests.Effects
             resolver.Resolve(effect, CreateContext());
 
             Assert.IsNull(handler.ReceivedEffect);
+        }
+
+        // Handlers without a target
+
+        [Test]
+        public void Resolve_HandlerWithoutTarget_RunsWithEmptyTarget()
+        {
+            var selector = new FakeTargetSelector(new Health(10));
+            var handler = new FixedAnswerHandler(needsTarget: false, answer: true);
+
+            var resolver = new EffectResolver(
+                new IEffectHandler[] { handler }, selector);
+
+            // The context has a target, so passing it on by mistake is noticed.
+            resolver.Resolve(
+                new FakeEffectDefinition(EffectKind.Upgrade, 1),
+                CreateContext(new Health(10)));
+
+            Assert.AreEqual(0, selector.CallCount);
+            Assert.IsNotNull(handler.ReceivedContext);
+            Assert.IsNull(handler.ReceivedContext.Target);
+        }
+
+        // The returned value
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void Resolve_AnyHandler_ReturnsItsAnswer(
+            bool needsTarget, bool answer)
+        {
+            var resolver = new EffectResolver(
+                new IEffectHandler[] { new FixedAnswerHandler(needsTarget, answer) },
+                new FakeTargetSelector(new Health(10)));
+
+            bool result = resolver.Resolve(
+                new FakeEffectDefinition(EffectKind.Upgrade, 1), CreateContext());
+
+            Assert.AreEqual(answer, result);
+        }
+
+        [Test]
+        public void Resolve_NullSelectedTarget_ReturnsFalse()
+        {
+            var resolver = new EffectResolver(
+                new IEffectHandler[] { new FixedAnswerHandler(needsTarget: true, answer: true) },
+                new FakeTargetSelector(null));
+
+            bool result = resolver.Resolve(
+                new FakeEffectDefinition(EffectKind.Upgrade, 1), CreateContext());
+
+            Assert.IsFalse(result);
+        }
+
+        [TestCase(3, true)]
+        [TestCase(0, false)]
+        public void Resolve_Damage_ReturnsWhetherHealthChanged(
+            int amount, bool expected)
+        {
+            var resolver = CreateResolver(
+                new FakeTargetSelector(new Health(10)));
+
+            var effect = new FakeEffectDefinition(
+                EffectKind.Damage, amount,
+                new FakeDamageType("damage_test"));
+
+            Assert.AreEqual(expected, resolver.Resolve(effect, CreateContext()));
+        }
+
+        [TestCase(5, true)]
+        [TestCase(0, false)]
+        public void Resolve_Heal_ReturnsWhetherHealthChanged(
+            int missingHealth, bool expected)
+        {
+            var health = new Health(10);
+            health.TakeDamage(missingHealth);
+
+            var resolver = CreateResolver(
+                new FakeTargetSelector(health));
+
+            var effect = new FakeEffectDefinition(
+                EffectKind.Heal, 3);
+
+            Assert.AreEqual(expected, resolver.Resolve(effect, CreateContext()));
         }
     }
 }
