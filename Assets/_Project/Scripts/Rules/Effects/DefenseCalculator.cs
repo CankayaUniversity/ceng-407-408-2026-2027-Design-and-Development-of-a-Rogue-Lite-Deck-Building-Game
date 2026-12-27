@@ -21,7 +21,8 @@ namespace Corpanimente.Rules.Effects
             long armor = 0;
             foreach (BaseCard card in FindProtectingCards(effect.DamageType, target, slots))
             {
-                armor += SumArmorOfCard(card, effect.DamageType);
+                long cardArmor = SumArmorOfCard(card, effect.DamageType);
+                armor += EvenSlotsArmorRule.GetArmor(card, cardArmor, slots);
             }
 
             if (armor == 0)
