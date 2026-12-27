@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_test_b
   displayName: Enemy B
   maxHealth: 8
-  sprite: {fileID: 0}
+  sprite: {fileID: 7723652632321733531, guid: a38bdc5beff839e4db276d6131682130, type: 3}
   actions:
   - effects:
     - kind: 0
