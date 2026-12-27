@@ -152,12 +152,25 @@ namespace Corpanimente.Presentation.Battle
             {
                 SetFeedback("Reshuffle\nNext turn");
             }
+            else if (NeedsReshuffle())
+            {
+                SetFeedback("Click to\nreshuffle");
+            }
             else
             {
                 SetFeedback(pendingDraws > 0
                     ? $"+{pendingDraws}\nNext turn"
                     : string.Empty);
             }
+        }
+
+        // The empty pile is not visible, so the player needs a hint to click it.
+        private bool NeedsReshuffle()
+        {
+            return battle != null
+                && battle.Status == BattleStatus.Active
+                && battle.DrawPile.Count == 0
+                && battle.DiscardPile.Count > 0;
         }
 
         private void ClearPending(bool keepMessage = false)

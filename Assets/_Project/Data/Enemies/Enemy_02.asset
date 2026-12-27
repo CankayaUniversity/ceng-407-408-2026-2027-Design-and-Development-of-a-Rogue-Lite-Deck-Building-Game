@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Corpanimente::Corpanimente.Content.EnemyData
   id: enemy_02
   displayName: Enemy 2
-  soulMaxHealth: 1200
-  bodyMaxHealth: 1200
-  mindMaxHealth: 1200
+  soulMaxHealth: 900
+  bodyMaxHealth: 900
+  mindMaxHealth: 900
   sprite: {fileID: 7723652632321733531, guid: a38bdc5beff839e4db276d6131682130, type: 3}
   actions:
   - effects:
