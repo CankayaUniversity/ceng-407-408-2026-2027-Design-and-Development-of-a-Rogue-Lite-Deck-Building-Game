@@ -673,6 +673,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1404851191 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9204539109830371184, guid: 393b11f79a0de4ee0b5dd450bd050999, type: 3}
+  m_PrefabInstance: {fileID: 7280430714564188035}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c01b7063aa9b54527a4ce64d39df4070, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.DiscardPileView
+--- !u!114 &1404851192 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 83317522987243364, guid: 393b11f79a0de4ee0b5dd450bd050999, type: 3}
+  m_PrefabInstance: {fileID: 7280430714564188035}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 620944920b2b0462dbaec3eac454a954, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.DrawPileView
 --- !u!1 &1735045692
 GameObject:
   m_ObjectHideFlags: 0
@@ -890,16 +912,25 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cf402712ad60741518815820f0fa0a09, type: 2}
   - {fileID: 11400000, guid: e66cd651757e242598134fb64291b17e, type: 2}
   - {fileID: 11400000, guid: d5a23599c90454f6caf51ca78857dfe2, type: 2}
-  - {fileID: 11400000, guid: a5f80691fd2294483984b032daffb867, type: 2}
-  - {fileID: 11400000, guid: 07578862e47b34bb38cd98c566fa55e7, type: 2}
-  - {fileID: 11400000, guid: 22094049a94644248a8b99372ecb3047, type: 2}
+  startingDrawPile:
+  - {fileID: 11400000, guid: 7e9caeb5375334959912edb0371d46fd, type: 2}
   - {fileID: 11400000, guid: 7e9caeb5375334959912edb0371d46fd, type: 2}
   - {fileID: 11400000, guid: 74301108096c945efb0beceaa1981326, type: 2}
+  - {fileID: 11400000, guid: 74301108096c945efb0beceaa1981326, type: 2}
+  - {fileID: 11400000, guid: 22094049a94644248a8b99372ecb3047, type: 2}
+  - {fileID: 11400000, guid: 22094049a94644248a8b99372ecb3047, type: 2}
+  - {fileID: 11400000, guid: 07578862e47b34bb38cd98c566fa55e7, type: 2}
+  - {fileID: 11400000, guid: 07578862e47b34bb38cd98c566fa55e7, type: 2}
+  - {fileID: 11400000, guid: a5f80691fd2294483984b032daffb867, type: 2}
+  - {fileID: 11400000, guid: a5f80691fd2294483984b032daffb867, type: 2}
+  randomSeed: 1
   soulMaxHealth: 10
   bodyMaxHealth: 10
   mindMaxHealth: 10
   slotRows: {fileID: 7280430714564188044}
   handView: {fileID: 7280430714564188043}
+  drawPileView: {fileID: 1404851192}
+  discardPileView: {fileID: 1404851191}
   soulHealthView: {fileID: 7280430714564188042}
   bodyHealthView: {fileID: 7280430714564188041}
   mindHealthView: {fileID: 7280430714564188040}
