@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Corpanimente.Content;
 using Corpanimente.Rules.Cards;
+using Corpanimente.Rules.Characters;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -44,15 +45,19 @@ namespace Corpanimente.Tests.Data
             Assert.IsEmpty(invalidAssets, "Enemies with invalid ids: " + string.Join(", ", invalidAssets));
         }
 
-        [Test]
-        public void EnemyMaxHealth_InDataFolder_IsAtLeastOne()
+        [TestCase(CharacterType.Soul)]
+        [TestCase(CharacterType.Body)]
+        [TestCase(CharacterType.Mind)]
+        public void EnemyMaxHealth_InDataFolder_IsAtLeastOne(CharacterType type)
         {
             var invalidAssets = LoadAllEnemies()
-                .Where(enemy => enemy.MaxHealth < 1)
+                .Where(enemy => enemy.GetMaxHealth(type) < 1)
                 .Select(enemy => enemy.name)
                 .ToArray();
 
-            Assert.IsEmpty(invalidAssets, "Enemies with max health below one: " + string.Join(", ", invalidAssets));
+            Assert.IsEmpty(invalidAssets,
+                $"Enemies with {type} max health below one: "
+                + string.Join(", ", invalidAssets));
         }
 
         [Test]
