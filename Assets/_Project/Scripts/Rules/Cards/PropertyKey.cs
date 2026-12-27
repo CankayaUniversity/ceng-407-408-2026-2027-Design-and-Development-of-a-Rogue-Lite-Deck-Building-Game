@@ -7,6 +7,8 @@ namespace Corpanimente.Rules.Cards
     public enum PropertyKey
     {
         AttacksPerTurn = 0,
-        DurationTurns = 1
+        DurationTurns = 1,
+        MaxGear = 2,
+        FibonacciLimit = 3
     }
 }

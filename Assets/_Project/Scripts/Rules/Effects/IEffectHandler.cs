@@ -7,6 +7,10 @@ namespace Corpanimente.Rules.Effects
     {
         EffectKind Kind { get; }
 
-        void Apply(IEffectDefinition effect, EffectContext context);
+        // When false, no target is selected and the target of the context is empty.
+        bool NeedsTarget { get; }
+
+        // Returns true when it changed something.
+        bool Apply(IEffectDefinition effect, EffectContext context);
     }
 }

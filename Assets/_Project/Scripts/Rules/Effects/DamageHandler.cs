@@ -6,10 +6,13 @@ namespace Corpanimente.Rules.Effects
     public sealed class DamageHandler : IEffectHandler
     {
         public EffectKind Kind => EffectKind.Damage;
+        public bool NeedsTarget => true;
 
-        public void Apply(IEffectDefinition effect, EffectContext context)
+        public bool Apply(IEffectDefinition effect, EffectContext context)
         {
+            int healthBefore = context.Target.Current;
             context.Target.TakeDamage(effect.Amount);
+            return context.Target.Current != healthBefore;
         }
     }
 }

@@ -5,7 +5,7 @@ using Corpanimente.Rules.Characters;
 
 namespace Corpanimente.Rules.Effects
 {
-    /// <summary>Selects a target and applies the registered effect handler.</summary>
+    /// <summary>Selects a target if one is needed and applies the registered effect handler.</summary>
     public sealed class EffectResolver
     {
         private readonly Dictionary<EffectKind, IEffectHandler> handlers =
@@ -48,7 +48,7 @@ namespace Corpanimente.Rules.Effects
             }
         }
 
-        // Returns true when the effect changed the health of its target.
+        // Returns true when the effect changed something.
         public bool Resolve(IEffectDefinition effect, EffectContext context)
         {
             if (effect == null)
@@ -67,12 +67,18 @@ namespace Corpanimente.Rules.Effects
                     $"No handler is registered for effect kind {effect.Kind}.");
             }
 
-            Health target = targetSelector.SelectTarget(effect, context);
+            // Stays empty for a handler that needs no target.
+            Health target = null;
 
-            // Cards act one after another, so an earlier card may have defeated the last enemy.
-            if (target == null)
+            if (handler.NeedsTarget)
             {
-                return false;
+                target = targetSelector.SelectTarget(effect, context);
+
+                // Cards act one after another, so an earlier card may have defeated the last enemy.
+                if (target == null)
+                {
+                    return false;
+                }
             }
 
             var resolvedContext = new EffectContext(
@@ -83,9 +89,7 @@ namespace Corpanimente.Rules.Effects
                 target,
                 context.ActivationId);
 
-            int healthBefore = target.Current;
-            handler.Apply(effect, resolvedContext);
-            return target.Current != healthBefore;
+            return handler.Apply(effect, resolvedContext);
         }
     }
 }
