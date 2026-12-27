@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Turns completed: 0'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: fed19854b7237214cae0d6e60481dbd8, type: 2}
+  m_sharedMaterial: {fileID: -2737517418084358196, guid: fed19854b7237214cae0d6e60481dbd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -92,8 +92,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -204,7 +204,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 8869285957306345323, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -565,7 +565,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -9213652921006654781, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -676,7 +676,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -935788497309494483, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -787,7 +787,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 8869285957306345323, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -978,7 +978,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 8869285957306345323, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1382,7 +1382,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -9213652921006654781, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1578,7 +1578,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -9213652921006654781, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1764,7 +1764,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -935788497309494483, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2060,7 +2060,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -935788497309494483, guid: eb26b3cf9cb069743a9ede5bd7cb4fa0, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2312,14 +2312,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4380854994996930337}
     m_Modifications:
-    - target: {fileID: 3751677155574344064, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3751677155574344064, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 155186311531140109, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: -9016024968843062924, guid: faf5a031558b55147ab65f42dd0fb9fd, type: 3}
     - target: {fileID: 5156893994978868873, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
       propertyPath: m_Name
       value: MindHealthBar
@@ -2732,14 +2728,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4380854994996930337}
     m_Modifications:
-    - target: {fileID: 3751677155574344064, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3751677155574344064, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 155186311531140109, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: -7004724558695534356, guid: faf5a031558b55147ab65f42dd0fb9fd, type: 3}
     - target: {fileID: 5156893994978868873, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
       propertyPath: m_Name
       value: BodyHealthBar
@@ -2842,14 +2834,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4380854994996930337}
     m_Modifications:
-    - target: {fileID: 3751677155574344064, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3751677155574344064, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5156893994978868873, guid: 39f3399015dda4b4fa367b5662376ed4, type: 3}
       propertyPath: m_Name
       value: SoulHealthBar
