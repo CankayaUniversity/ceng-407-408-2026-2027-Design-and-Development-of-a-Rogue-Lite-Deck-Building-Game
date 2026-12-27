@@ -10,9 +10,12 @@ namespace Corpanimente.Rules.Effects
 
         public bool Apply(IEffectDefinition effect, EffectContext context)
         {
+            bool addedNazar = NazarHit.Apply(context);
+
             int healthBefore = context.Target.Current;
             context.Target.TakeDamage(effect.Amount);
-            return context.Target.Current != healthBefore;
+
+            return addedNazar || context.Target.Current != healthBefore;
         }
     }
 }

@@ -294,7 +294,7 @@ namespace Corpanimente.Rules.Battle
 
                 foreach (IEffectDefinition effect in card.Definition.Effects)
                 {
-                    if (RunsEachTurn(effect))
+                    if (RunsEachTurn(effect) && effect.Kind != EffectKind.AddNazar)
                     {
                         hasRun = true;
                         hasChanged |= effectResolver.Resolve(GetAttackEffect(effect, card), context);
