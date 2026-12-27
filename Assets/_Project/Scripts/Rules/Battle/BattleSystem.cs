@@ -25,6 +25,9 @@ namespace Corpanimente.Rules.Battle
         // The next number for CardTriggered and CardTriggerFailed. Starts at 0 in every turn.
         private int nextTriggerOrder;
 
+        // True when the Aim card was already shown in this turn.
+        private bool isAimReported;
+
         public BattleStatus Status { get; private set; }
 
         // Meaningful only when Status is Ended.
@@ -227,6 +230,7 @@ namespace Corpanimente.Rules.Battle
         private void RunTurnActions()
         {
             nextTriggerOrder = 0;
+            isAimReported = false;
 
             ApplyPendingCommands();
             RunFunctionalCards();
@@ -300,6 +304,7 @@ namespace Corpanimente.Rules.Battle
 
             if (attackCount > 0)
             {
+                ReportAim(card);
                 ReportModifiers(card);
             }
 
@@ -320,6 +325,19 @@ namespace Corpanimente.Rules.Battle
                 // Inside the loop: a card that attacks twice is shown twice.
                 ReportTrigger(card, hasRun, hasChanged);
             }
+        }
+
+        // Once in a turn, before the first attack whose type the Aim card changes.
+        private void ReportAim(BaseCard attack)
+        {
+            FunctionalCard aim = AimRule.FindAimCardThatChanges(attack, Slots);
+            if (aim == null || isAimReported)
+            {
+                return;
+            }
+
+            isAimReported = true;
+            Events.RaiseCardTriggered(aim, TakeTriggerOrder());
         }
 
         // Before the first attack, so the player sees what makes this attack card stronger.

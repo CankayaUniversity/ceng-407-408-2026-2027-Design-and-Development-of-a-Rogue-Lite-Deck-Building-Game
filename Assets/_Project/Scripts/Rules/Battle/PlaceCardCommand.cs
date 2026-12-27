@@ -53,6 +53,11 @@ namespace Corpanimente.Rules.Battle
                 return CommandResult.Reject(gearReason);
             }
 
+            if (AimRule.IsAimCard(card) && AimRule.FindAimCard(battle.Slots) != null)
+            {
+                return CommandResult.Reject(RejectReason.CardConflict);
+            }
+
             return CommandResult.Accept();
         }
 

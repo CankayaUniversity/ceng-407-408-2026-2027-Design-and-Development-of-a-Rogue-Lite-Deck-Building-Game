@@ -32,7 +32,7 @@ namespace Corpanimente.Rules.Effects
 
             foreach (Enemy enemy in context.Battle.Enemies)
             {
-                if (enemy.GetHealth(context.Owner.Type) == context.Target)
+                if (enemy.HasHealth(context.Target))
                 {
                     enemy.Nazar.Add(amount);
                     return true;

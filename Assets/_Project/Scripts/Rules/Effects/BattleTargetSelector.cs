@@ -33,7 +33,9 @@ namespace Corpanimente.Rules.Effects
                 case EffectKind.Damage:
                     return isEnemyEffect
                         ? FindNamedCharacter(context.Battle, context.Enemy)
-                        : FindFirstAvailableBar(context.Battle, context.Owner.Type);
+                        : FindFirstAvailableBar(
+                            context.Battle,
+                            AimRule.GetTargetType(context.Source, context.Owner, context.Battle.Slots));
 
                 case EffectKind.Heal:
                     if (isEnemyEffect)
