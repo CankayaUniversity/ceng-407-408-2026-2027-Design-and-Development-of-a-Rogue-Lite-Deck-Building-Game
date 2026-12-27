@@ -39,6 +39,8 @@ namespace Corpanimente.Presentation.Battle
             slot = newSlot;
             battle.Events.CardPlaced += HandleCardPlaced;
             battle.Events.CardRemoved += HandleCardRemoved;
+            battle.Events.CardTriggered += HandleCardTriggered;
+            battle.Events.CardTriggerFailed += HandleCardTriggerFailed;
             battle.Events.TurnResolved += HandleTurnResolved;
             battle.Events.BattleEnded += HandleBattleEnded;
 
@@ -79,9 +81,26 @@ namespace Corpanimente.Presentation.Battle
         // Also raised without a player action, when a functional card expires.
         private void HandleCardRemoved(CardInstance card)
         {
-            if (cardView != null && cardView.Card == card)
+            if (IsShowing(card))
             {
                 Refresh();
+            }
+        }
+
+        // All triggers of a turn arrive at once; the card view uses the order to start later.
+        private void HandleCardTriggered(CardInstance card, int order)
+        {
+            if (IsShowing(card))
+            {
+                cardView.PlayTriggered(order);
+            }
+        }
+
+        private void HandleCardTriggerFailed(CardInstance card, int order)
+        {
+            if (IsShowing(card))
+            {
+                cardView.PlayTriggerFailed(order);
             }
         }
 
@@ -95,6 +114,11 @@ namespace Corpanimente.Presentation.Battle
         private void HandleBattleEnded(BattleResult result)
         {
             Refresh();
+        }
+
+        private bool IsShowing(CardInstance card)
+        {
+            return cardView != null && cardView.Card == card;
         }
 
         // Makes the screen match the slot. A card that the player is dragging is left alone.
@@ -149,6 +173,8 @@ namespace Corpanimente.Presentation.Battle
 
             battle.Events.CardPlaced -= HandleCardPlaced;
             battle.Events.CardRemoved -= HandleCardRemoved;
+            battle.Events.CardTriggered -= HandleCardTriggered;
+            battle.Events.CardTriggerFailed -= HandleCardTriggerFailed;
             battle.Events.TurnResolved -= HandleTurnResolved;
             battle.Events.BattleEnded -= HandleBattleEnded;
             battle = null;

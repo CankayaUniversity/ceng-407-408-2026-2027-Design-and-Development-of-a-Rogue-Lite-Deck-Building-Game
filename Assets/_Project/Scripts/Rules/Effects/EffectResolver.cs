@@ -48,7 +48,8 @@ namespace Corpanimente.Rules.Effects
             }
         }
 
-        public void Resolve(IEffectDefinition effect, EffectContext context)
+        // Returns true when the effect changed the health of its target.
+        public bool Resolve(IEffectDefinition effect, EffectContext context)
         {
             if (effect == null)
             {
@@ -71,7 +72,7 @@ namespace Corpanimente.Rules.Effects
             // Cards act one after another, so an earlier card may have defeated the last enemy.
             if (target == null)
             {
-                return;
+                return false;
             }
 
             var resolvedContext = new EffectContext(
@@ -82,7 +83,9 @@ namespace Corpanimente.Rules.Effects
                 target,
                 context.ActivationId);
 
+            int healthBefore = target.Current;
             handler.Apply(effect, resolvedContext);
+            return target.Current != healthBefore;
         }
     }
 }

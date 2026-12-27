@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Corpanimente.Rules.Cards;
 using Corpanimente.Rules.Slots;
 
@@ -28,6 +29,61 @@ namespace Corpanimente.Rules.Effects
             }
 
             return new ModifiedEffect(effect, effect.Amount + SumModifiers(EffectKind.AddDamage, attack, slots));
+        }
+
+        // The functional cards that change this attack card, from left to right.
+        public IReadOnlyList<FunctionalCard> GetModifiers(BaseCard attack, SlotArea slots)
+        {
+            RequireNotNull(attack, nameof(attack));
+            RequireNotNull(slots, nameof(slots));
+
+            var modifiers = new List<FunctionalCard>();
+            foreach (CardSlot slot in slots.Slots)
+            {
+                if (slot.Occupant is FunctionalCard functional
+                    && functional.IsActive
+                    && ChangesAttack(functional, attack))
+                {
+                    modifiers.Add(functional);
+                }
+            }
+
+            return modifiers;
+        }
+
+        private static bool ChangesAttack(FunctionalCard functional, BaseCard attack)
+        {
+            foreach (IEffectDefinition effect in functional.Definition.Effects)
+            {
+                if (effect.Amount != 0
+                    && IsInScope(effect.Scope, functional, attack)
+                    && HasSomethingToChange(effect.Kind, attack))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Added damage needs a damage effect; added attacks repeat every effect of the card.
+        private static bool HasSomethingToChange(EffectKind modifierKind, BaseCard attack)
+        {
+            if (modifierKind != EffectKind.AddDamage && modifierKind != EffectKind.AddAttacks)
+            {
+                return false;
+            }
+
+            foreach (IEffectDefinition effect in attack.Definition.Effects)
+            {
+                if (effect.Trigger == EffectTrigger.EachTurn
+                    && (modifierKind == EffectKind.AddAttacks || effect.Kind == EffectKind.Damage))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // The sum is worked out again on every call. Nothing is stored on a card,

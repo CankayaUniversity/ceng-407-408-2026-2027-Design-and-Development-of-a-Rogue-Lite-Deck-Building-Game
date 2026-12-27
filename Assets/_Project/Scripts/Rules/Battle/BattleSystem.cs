@@ -22,6 +22,9 @@ namespace Corpanimente.Rules.Battle
         // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
 
+        // The next number for CardTriggered and CardTriggerFailed. Starts at 0 in every turn.
+        private int nextTriggerOrder;
+
         public BattleStatus Status { get; private set; }
 
         // Meaningful only when Status is Ended.
@@ -213,6 +216,8 @@ namespace Corpanimente.Rules.Battle
         // middle does not end the battle before the rest has acted.
         private void RunTurnActions()
         {
+            nextTriggerOrder = 0;
+
             ApplyPendingCommands();
             RunFunctionalCards();
 
@@ -238,14 +243,19 @@ namespace Corpanimente.Rules.Battle
         {
             // The target stays empty here; EffectResolver picks it when each effect runs.
             var context = new EffectContext(this, card, card.Owner, null, null, card.ActivationId);
+            bool hasRun = false;
+            bool hasChanged = false;
 
             foreach (IEffectDefinition effect in card.Definition.Effects)
             {
                 if (effect.Trigger == EffectTrigger.EachTurn && !ChangesAttackCards(effect))
                 {
-                    effectResolver.Resolve(effect, context);
+                    hasRun = true;
+                    hasChanged |= effectResolver.Resolve(effect, context);
                 }
             }
+
+            ReportTrigger(card, hasRun, hasChanged);
         }
 
         // These effects have no handler: they do nothing on their own and only change attack cards.
@@ -272,16 +282,63 @@ namespace Corpanimente.Rules.Battle
             var context = new EffectContext(this, card, card.Owner, null, null, 0);
             int attackCount = attackCalculator.GetAttackCount(card, Slots);
 
+            if (attackCount > 0)
+            {
+                ReportModifiers(card);
+            }
+
             for (int i = 0; i < attackCount; i++)
             {
+                bool hasRun = false;
+                bool hasChanged = false;
+
                 foreach (IEffectDefinition effect in card.Definition.Effects)
                 {
                     if (effect.Trigger == EffectTrigger.EachTurn)
                     {
-                        effectResolver.Resolve(GetAttackEffect(effect, card), context);
+                        hasRun = true;
+                        hasChanged |= effectResolver.Resolve(GetAttackEffect(effect, card), context);
                     }
                 }
+
+                // Inside the loop: a card that attacks twice is shown twice.
+                ReportTrigger(card, hasRun, hasChanged);
             }
+        }
+
+        // Before the first attack, so the player sees what makes this attack card stronger.
+        private void ReportModifiers(BaseCard attack)
+        {
+            foreach (FunctionalCard modifier in attackCalculator.GetModifiers(attack, Slots))
+            {
+                Events.RaiseCardTriggered(modifier, TakeTriggerOrder());
+            }
+        }
+
+        // Tells the views what the card did. A card without an effect to run is not shown.
+        private void ReportTrigger(CardInstance card, bool hasRun, bool hasChanged)
+        {
+            if (!hasRun)
+            {
+                return;
+            }
+
+            if (hasChanged)
+            {
+                Events.RaiseCardTriggered(card, TakeTriggerOrder());
+            }
+            else
+            {
+                Events.RaiseCardTriggerFailed(card, TakeTriggerOrder());
+            }
+        }
+
+        // Every number is given only once in a turn.
+        private int TakeTriggerOrder()
+        {
+            int order = nextTriggerOrder;
+            nextTriggerOrder++;
+            return order;
         }
 
         // Functional cards add only to damage; every other effect of an attack card runs unchanged.
@@ -312,7 +369,7 @@ namespace Corpanimente.Rules.Battle
             // The countdown decides when an enemy acts, so the trigger of its effects is not read.
             foreach (IEffectDefinition effect in enemy.NextAction.Effects)
             {
-                effectResolver.Resolve(GetEnemyEffect(effect, enemy), context);
+                RunEnemyEffect(effect, enemy, context);
             }
 
             // Only after all effects: the target selector reads the target from NextAction.
@@ -320,27 +377,47 @@ namespace Corpanimente.Rules.Battle
         }
 
         // Only enemy damage is reduced by defense cards.
-        private IEffectDefinition GetEnemyEffect(
-            IEffectDefinition effect, Enemy enemy)
+        private void RunEnemyEffect(IEffectDefinition effect, Enemy enemy, EffectContext context)
         {
             if (effect.Kind != EffectKind.Damage)
             {
-                return effect;
+                effectResolver.Resolve(effect, context);
+                return;
             }
 
-            CharacterType targetType = enemy.NextAction.TargetCharacter;
+            Character target = GetCharacter(enemy.NextAction.TargetCharacter);
+            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots);
 
+            // A character that already fell in this turn has nothing left to protect.
+            if (target.Health.IsAlive)
+            {
+                ReportDefense(effect, reduced, target);
+            }
+
+            effectResolver.Resolve(reduced, context);
+        }
+
+        // Small armor can be lost in rounding; then the cards tried but changed nothing.
+        private void ReportDefense(IEffectDefinition hit, IEffectDefinition reduced, Character target)
+        {
+            bool hasReduced = reduced.Amount < hit.Amount;
+            foreach (BaseCard card in defenseCalculator.GetProtectingCards(hit, target, Slots))
+            {
+                ReportTrigger(card, true, hasReduced);
+            }
+        }
+
+        private Character GetCharacter(CharacterType type)
+        {
             foreach (Character character in Characters)
             {
-                if (character.Type == targetType)
+                if (character.Type == type)
                 {
-                    return defenseCalculator.GetDamageEffect(
-                        effect, character, Slots);
+                    return character;
                 }
             }
 
-            throw new InvalidOperationException(
-                $"The battle has no character of type {targetType}.");
+            throw new InvalidOperationException($"The battle has no character of type {type}.");
         }
 
         // Runs after the cards and enemies of the turn, so a card still works in its last turn.
