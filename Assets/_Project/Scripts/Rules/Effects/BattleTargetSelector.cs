@@ -22,12 +22,20 @@ namespace Corpanimente.Rules.Effects
 
             bool isEnemyEffect = context.Enemy != null;
 
+            // The battle already chose the target of this hit, because a guard card can change it.
+            if (isEnemyEffect && context.Target != null)
+            {
+                return context.Target;
+            }
+
             switch (effect.Kind)
             {
                 case EffectKind.Damage:
                     return isEnemyEffect
                         ? FindNamedCharacter(context.Battle, context.Enemy)
-                        : FindFirstAvailableBar(context.Battle, context.Owner.Type);
+                        : FindFirstAvailableBar(
+                            context.Battle,
+                            AimRule.GetTargetType(context.Source, context.Owner, context.Battle.Slots));
 
                 case EffectKind.Heal:
                     if (isEnemyEffect)

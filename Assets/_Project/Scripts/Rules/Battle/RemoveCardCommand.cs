@@ -22,6 +22,12 @@ namespace Corpanimente.Rules.Battle
                 return CommandResult.Reject(RejectReason.SlotEmpty);
             }
 
+            // Only the player is stopped here. A card whose turns are over leaves without this check.
+            if (AimRule.IsAimCard(slot.Occupant))
+            {
+                return CommandResult.Reject(RejectReason.CardLocked);
+            }
+
             if (!(slot.Occupant is FunctionalCard) && !battle.Hand.CanAdd(slot.Occupant))
             {
                 return CommandResult.Reject(RejectReason.HandFull);

@@ -25,6 +25,9 @@ namespace Corpanimente.Rules.Battle
         // The next number for CardTriggered and CardTriggerFailed. Starts at 0 in every turn.
         private int nextTriggerOrder;
 
+        // True when the Aim card was already shown in this turn.
+        private bool isAimReported;
+
         public BattleStatus Status { get; private set; }
 
         // Meaningful only when Status is Ended.
@@ -227,6 +230,7 @@ namespace Corpanimente.Rules.Battle
         private void RunTurnActions()
         {
             nextTriggerOrder = 0;
+            isAimReported = false;
 
             ApplyPendingCommands();
             RunFunctionalCards();
@@ -300,6 +304,7 @@ namespace Corpanimente.Rules.Battle
 
             if (attackCount > 0)
             {
+                ReportAim(card);
                 ReportModifiers(card);
             }
 
@@ -320,6 +325,19 @@ namespace Corpanimente.Rules.Battle
                 // Inside the loop: a card that attacks twice is shown twice.
                 ReportTrigger(card, hasRun, hasChanged);
             }
+        }
+
+        // Once in a turn, before the first attack whose type the Aim card changes.
+        private void ReportAim(BaseCard attack)
+        {
+            FunctionalCard aim = AimRule.FindAimCardThatChanges(attack, Slots);
+            if (aim == null || isAimReported)
+            {
+                return;
+            }
+
+            isAimReported = true;
+            Events.RaiseCardTriggered(aim, TakeTriggerOrder());
         }
 
         // Before the first attack, so the player sees what makes this attack card stronger.
@@ -392,7 +410,7 @@ namespace Corpanimente.Rules.Battle
             enemy.ChooseNextAction(this, Random);
         }
 
-        // Only enemy damage is reduced by defense cards.
+        // Only enemy damage is changed by guard cards and reduced by defense cards.
         private void RunEnemyEffect(IEffectDefinition effect, Enemy enemy, EffectContext context)
         {
             if (effect.Kind != EffectKind.Damage)
@@ -401,16 +419,27 @@ namespace Corpanimente.Rules.Battle
                 return;
             }
 
-            Character target = GetCharacter(enemy.NextAction.TargetCharacter);
-            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots, Enemies);
+            GuardedHit hit = MindGuardRule.GetHit(effect, enemy.NextAction.TargetCharacter, Slots);
+            Character target = GetCharacter(hit.Target);
+            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(hit.Damage, target, Slots, Enemies);
 
             // A character that already fell in this turn has nothing left to protect.
             if (target.Health.IsAlive)
             {
-                ReportDefense(effect, reduced, target);
+                ReportGuards(hit);
+                ReportDefense(hit.Damage, reduced, target);
             }
 
-            effectResolver.Resolve(reduced, context);
+            // The target is given here, because a guard card can change it.
+            effectResolver.Resolve(reduced, new EffectContext(this, null, null, enemy, target.Health, 0));
+        }
+
+        private void ReportGuards(GuardedHit hit)
+        {
+            foreach (CardInstance card in hit.ChangedBy)
+            {
+                Events.RaiseCardTriggered(card, TakeTriggerOrder());
+            }
         }
 
         // Small armor can be lost in rounding; then the cards tried but changed nothing.

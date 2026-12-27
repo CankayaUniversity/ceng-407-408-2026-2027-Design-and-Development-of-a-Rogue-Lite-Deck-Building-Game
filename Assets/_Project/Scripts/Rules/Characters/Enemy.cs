@@ -42,6 +42,14 @@ namespace Corpanimente.Rules.Characters
             return healthBars.GetHealth(type);
         }
 
+        // True when the health is one of the three bars of this enemy.
+        internal bool HasHealth(Health health)
+        {
+            return health == GetHealth(CharacterType.Soul)
+                || health == GetHealth(CharacterType.Body)
+                || health == GetHealth(CharacterType.Mind);
+        }
+
         internal void ChooseNextAction(BattleSystem battle, IRandom random)
         {
             NextAction = Behavior.ChooseAction(battle, random);
