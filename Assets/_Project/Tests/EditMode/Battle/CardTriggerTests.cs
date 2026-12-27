@@ -140,6 +140,119 @@ namespace Corpanimente.Tests.Battle
             CollectionAssert.AreEqual(new[] { "attack triggered 0", "attack failed 1" }, log);
         }
 
+        // Functional cards that change attack cards
+
+        [Test]
+        public void ResolveTurn_Modifier_TriggersJustBeforeEveryAttackCard()
+        {
+            PlaceAttack("left", soul, 0, 1, DamageEachTurn(1));
+            PlaceAttack("right", soul, 1, 1, DamageEachTurn(1));
+            PlaceFunctional("bonus", soul, 0, Modifier(EffectKind.AddDamage));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(
+                new[] { "bonus triggered 0", "left triggered 1", "bonus triggered 2", "right triggered 3" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_ModifierOfSeveralAttacks_TriggersOncePerCard()
+        {
+            PlaceAttack("attack", soul, 0, 2, DamageEachTurn(1));
+            PlaceFunctional("bonus", soul, 0, Modifier(EffectKind.AddDamage));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(
+                new[] { "bonus triggered 0", "attack triggered 1", "attack triggered 2" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_AddAttacks_TriggersBeforeAllAttacks()
+        {
+            PlaceAttack("attack", soul, 0, 1, DamageEachTurn(1));
+            PlaceFunctional("bonus", soul, 0, Modifier(EffectKind.AddAttacks));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(
+                new[] { "bonus triggered 0", "attack triggered 1", "attack triggered 2" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_SeveralModifiers_TriggerFromLeftToRight()
+        {
+            PlaceAttack("attack", soul, 0, 1, DamageEachTurn(1));
+            PlaceFunctional("second", soul, 1, Modifier(EffectKind.AddDamage));
+            PlaceFunctional("first", soul, 0, Modifier(EffectKind.AddDamage));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(
+                new[] { "first triggered 0", "second triggered 1", "attack triggered 2" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_ModifierOfItsOwner_TriggersOnlyBeforeCardsOfTheOwner()
+        {
+            PlaceAttack("soul_attack", soul, 0, 1, DamageEachTurn(1));
+            PlaceAttack("body_attack", body, 1, 1, DamageEachTurn(1));
+            PlaceFunctional("bonus", body, 0, Modifier(EffectKind.AddDamage, ModifierScope.OwnerAttackCards));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(
+                new[] { "soul_attack triggered 0", "bonus triggered 1", "body_attack triggered 2" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_AddDamageWithoutDamageEffect_DoesNotTrigger()
+        {
+            soul.Health.TakeDamage(5);
+            PlaceAttack("attack", soul, 0, 1, HealEachTurn(1));
+            PlaceFunctional("bonus", soul, 0, Modifier(EffectKind.AddDamage));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { "attack triggered 0" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_ModifierWithOwnEffect_TriggersForBoth()
+        {
+            soul.Health.TakeDamage(5);
+            PlaceAttack("attack", soul, 0, 1, DamageEachTurn(1));
+            PlaceFunctional("both", soul, 0, HealEachTurn(1), Modifier(EffectKind.AddDamage));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(
+                new[] { "both triggered 0", "both triggered 1", "attack triggered 2" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_InactiveModifier_DoesNotTrigger()
+        {
+            PlaceAttack("attack", soul, 0, 1, DamageEachTurn(1));
+            PlaceInSlot(
+                CreateFunctional("bonus", soul, 3, Modifier(EffectKind.AddDamage)), SlotType.Functional, 0);
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { "attack triggered 0" }, log);
+        }
+
+        [Test]
+        public void ResolveTurn_ModifierInHand_DoesNotTrigger()
+        {
+            PlaceAttack("attack", soul, 0, 1, DamageEachTurn(1));
+            battle.Hand.Add(CreateFunctional("bonus", soul, 3, Modifier(EffectKind.AddDamage)));
+
+            battle.ResolveTurn();
+
+            CollectionAssert.AreEqual(new[] { "attack triggered 0" }, log);
+        }
+
         // Cards that raise nothing
 
         [Test]
@@ -147,10 +260,11 @@ namespace Corpanimente.Tests.Battle
         {
             soul.Health.TakeDamage(5);
             var onPlaced = new FakeEffectDefinition(EffectKind.Heal, 2, null, EffectTrigger.OnPlaced);
-            var modifier = new FakeEffectDefinition(EffectKind.AddDamage, 2, null, EffectTrigger.EachTurn);
             PlaceFunctional("empty", soul, 0);
             PlaceFunctional("on_placed", soul, 1, onPlaced);
-            PlaceFunctional("modifier", soul, 2, modifier);
+
+            // There is no attack card, so this card has nothing to change.
+            PlaceFunctional("modifier", soul, 2, Modifier(EffectKind.AddDamage));
             PlaceInSlot(CreateCard("defense", CardCategory.Defense, soul, CreateNoProperties()), SlotType.Defense, 0);
 
             battle.ResolveTurn();
@@ -199,6 +313,13 @@ namespace Corpanimente.Tests.Battle
         private static FakeEffectDefinition HealEachTurn(int amount)
         {
             return new FakeEffectDefinition(EffectKind.Heal, amount, null, EffectTrigger.EachTurn);
+        }
+
+        // Adds 1 damage or 1 attack.
+        private static FakeEffectDefinition Modifier(
+            EffectKind kind, ModifierScope scope = ModifierScope.AllAttackCards)
+        {
+            return new FakeEffectDefinition(kind, 1, null, EffectTrigger.EachTurn, scope: scope);
         }
 
         private static CardProperties CreateNoProperties()

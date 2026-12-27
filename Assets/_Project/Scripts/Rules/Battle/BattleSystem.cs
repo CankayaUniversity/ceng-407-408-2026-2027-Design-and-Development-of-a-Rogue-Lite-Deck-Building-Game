@@ -282,6 +282,11 @@ namespace Corpanimente.Rules.Battle
             var context = new EffectContext(this, card, card.Owner, null, null, 0);
             int attackCount = attackCalculator.GetAttackCount(card, Slots);
 
+            if (attackCount > 0)
+            {
+                ReportModifiers(card);
+            }
+
             for (int i = 0; i < attackCount; i++)
             {
                 bool hasRun = false;
@@ -301,6 +306,15 @@ namespace Corpanimente.Rules.Battle
             }
         }
 
+        // Before the first attack, so the player sees what makes this attack card stronger.
+        private void ReportModifiers(BaseCard attack)
+        {
+            foreach (FunctionalCard modifier in attackCalculator.GetModifiers(attack, Slots))
+            {
+                Events.RaiseCardTriggered(modifier, TakeTriggerOrder());
+            }
+        }
+
         // Tells the views what the card did. A card without an effect to run is not shown.
         private void ReportTrigger(CardInstance card, bool hasRun, bool hasChanged)
         {
@@ -309,18 +323,22 @@ namespace Corpanimente.Rules.Battle
                 return;
             }
 
-            // Counted before the event, so the number stays right even if a listener throws.
-            int order = nextTriggerOrder;
-            nextTriggerOrder++;
-
             if (hasChanged)
             {
-                Events.RaiseCardTriggered(card, order);
+                Events.RaiseCardTriggered(card, TakeTriggerOrder());
             }
             else
             {
-                Events.RaiseCardTriggerFailed(card, order);
+                Events.RaiseCardTriggerFailed(card, TakeTriggerOrder());
             }
+        }
+
+        // Every number is given only once in a turn.
+        private int TakeTriggerOrder()
+        {
+            int order = nextTriggerOrder;
+            nextTriggerOrder++;
+            return order;
         }
 
         // Functional cards add only to damage; every other effect of an attack card runs unchanged.
