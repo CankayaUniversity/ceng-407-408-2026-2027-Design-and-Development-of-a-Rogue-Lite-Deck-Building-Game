@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 230e48e857bf7439ab13352bb5a3ada5, type: 3}
+  m_Name: Attack_Body_Engine
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Content.CardData
+  id: card_engine
+  displayName: Engine
+  description: 8 DMG x gear
+  illustration: {fileID: 0}
+  category: 0
+  eligibleTypes: 01000000
+  initialProperties:
+  - key: 0
+    value: 1
+  - key: 2
+    value: 6
+  effects:
+  - kind: 0
+    trigger: 1
+    amount: 8
+    damageType: {fileID: 11400000, guid: de2b957d404e74177990db75467a6772, type: 2}
+    actsInEnemyTurn: 0
+    scope: 0
