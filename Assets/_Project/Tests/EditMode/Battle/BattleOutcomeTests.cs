@@ -318,8 +318,11 @@ namespace Corpanimente.Tests.Battle
 
         private void KillEnemy(int index)
         {
-            Health health = battle.Enemies[index].Health;
-            health.TakeDamage(health.Maximum);
+            foreach (CharacterType type in new[] { CharacterType.Soul, CharacterType.Body, CharacterType.Mind })
+            {
+                Health health = battle.Enemies[index].GetHealth(type);
+                health.TakeDamage(health.Maximum);
+            }
         }
 
         private void KillAllEnemies()

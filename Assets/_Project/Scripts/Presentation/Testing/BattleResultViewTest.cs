@@ -34,7 +34,9 @@ namespace Corpanimente.Presentation.Testing
         {
             foreach (Enemy enemy in battle.Enemies)
             {
-                Kill(enemy.Health);
+                Kill(enemy.GetHealth(CharacterType.Soul));
+                Kill(enemy.GetHealth(CharacterType.Body));
+                Kill(enemy.GetHealth(CharacterType.Mind));
             }
         }
 
@@ -84,7 +86,7 @@ namespace Corpanimente.Presentation.Testing
         private sealed class TestEnemy : IEnemyDefinition
         {
             public string Id => "enemy_test";
-            public int MaxHealth => 10;
+            public int GetMaxHealth(CharacterType type) => 10;
             public IReadOnlyList<EnemyAction> Actions { get; } = new EnemyAction[0];
         }
     }

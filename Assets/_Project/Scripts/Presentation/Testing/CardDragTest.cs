@@ -113,7 +113,7 @@ namespace Corpanimente.Presentation.Testing
         private sealed class TestEnemy : IEnemyDefinition
         {
             public string Id => "enemy_card_drag_test";
-            public int MaxHealth => 10;
+            public int GetMaxHealth(CharacterType type) => 10;
             public IReadOnlyList<EnemyAction> Actions { get; } = Array.Empty<EnemyAction>();
         }
     }

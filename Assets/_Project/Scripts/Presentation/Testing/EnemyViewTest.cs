@@ -71,12 +71,20 @@ namespace Corpanimente.Presentation.Testing
 
             Enemy firstEnemy = battle.Enemies[0];
 
-            if (!firstEnemy.Health.IsAlive)
+            if (!firstEnemy.IsAlive)
             {
                 return;
             }
 
-            firstEnemy.Health.TakeDamage(DamageAmount);
+            foreach (CharacterType type in new[] { CharacterType.Soul, CharacterType.Body, CharacterType.Mind })
+            {
+                Health health = firstEnemy.GetHealth(type);
+                if (health.IsAlive)
+                {
+                    health.TakeDamage(DamageAmount);
+                    break;
+                }
+            }
         }
 
         private BattleSystem CreateBattle()
@@ -132,7 +140,8 @@ namespace Corpanimente.Presentation.Testing
         private sealed class TestEnemy : IEnemyDefinition
         {
             public string Id { get; }
-            public int MaxHealth { get; }
+            private readonly int maxHealth;
+            public int GetMaxHealth(CharacterType type) => maxHealth;
             public IReadOnlyList<EnemyAction> Actions { get; }
 
             public TestEnemy(
@@ -141,7 +150,7 @@ namespace Corpanimente.Presentation.Testing
                 EnemyAction action)
             {
                 Id = id;
-                MaxHealth = maxHealth;
+                this.maxHealth = maxHealth;
                 Actions = new[] { action };
             }
         }

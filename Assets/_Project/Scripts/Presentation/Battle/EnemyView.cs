@@ -11,7 +11,10 @@ namespace Corpanimente.Presentation.Battle
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class EnemyView : MonoBehaviour
     {
-        [SerializeField] private HealthView healthView;
+        [UnityEngine.Serialization.FormerlySerializedAs("healthView")]
+        [SerializeField] private HealthView soulHealthView;
+        [SerializeField] private HealthView bodyHealthView;
+        [SerializeField] private HealthView mindHealthView;
         [SerializeField] private TMP_Text countdownText;
         [SerializeField] private TMP_Text actionText;
 
@@ -51,14 +54,18 @@ namespace Corpanimente.Presentation.Battle
                 ? sprite
                 : placeholderSprite;
 
-            healthView.Bind(enemy.Health);
+            soulHealthView.Bind(enemy.GetHealth(CharacterType.Soul));
+            bodyHealthView.Bind(enemy.GetHealth(CharacterType.Body));
+            mindHealthView.Bind(enemy.GetHealth(CharacterType.Mind));
 
             battleEvents.TurnResolved += HandleTurnResolved;
-            boundEnemy.Health.Died += HandleEnemyDied;
+            boundEnemy.GetHealth(CharacterType.Soul).Died += HandleEnemyDied;
+            boundEnemy.GetHealth(CharacterType.Body).Died += HandleEnemyDied;
+            boundEnemy.GetHealth(CharacterType.Mind).Died += HandleEnemyDied;
 
             RefreshTexts();
 
-            gameObject.SetActive(enemy.Health.IsAlive);
+            gameObject.SetActive(enemy.IsAlive);
         }
 
         private void HandleTurnResolved(int turnIndex)
@@ -68,6 +75,11 @@ namespace Corpanimente.Presentation.Battle
 
         private void HandleEnemyDied(Health health)
         {
+            if (boundEnemy == null || boundEnemy.IsAlive)
+            {
+                return;
+            }
+
             Unbind();
             gameObject.SetActive(false);
         }
@@ -120,7 +132,9 @@ namespace Corpanimente.Presentation.Battle
 
             if (boundEnemy != null)
             {
-                boundEnemy.Health.Died -= HandleEnemyDied;
+                boundEnemy.GetHealth(CharacterType.Soul).Died -= HandleEnemyDied;
+                boundEnemy.GetHealth(CharacterType.Body).Died -= HandleEnemyDied;
+                boundEnemy.GetHealth(CharacterType.Mind).Died -= HandleEnemyDied;
                 boundEnemy = null;
             }
         }

@@ -175,7 +175,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(70, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(70, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
             Assert.AreEqual(85, soul.Health.Current);
         }
 

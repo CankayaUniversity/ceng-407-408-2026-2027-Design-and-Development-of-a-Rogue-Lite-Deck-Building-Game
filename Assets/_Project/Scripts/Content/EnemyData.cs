@@ -24,8 +24,6 @@ namespace Corpanimente.Content
         public string DisplayName => displayName;
         public Sprite Sprite => sprite;
 
-        // Temporary compatibility until IEnemyDefinition is migrated.
-        public int MaxHealth => soulMaxHealth;
 
         public int GetMaxHealth(CharacterType type)
         {
