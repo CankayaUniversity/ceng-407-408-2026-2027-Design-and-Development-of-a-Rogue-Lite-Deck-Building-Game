@@ -13,7 +13,9 @@ namespace Corpanimente.Rules.Effects
             RequireNotNull(attack, nameof(attack));
             RequireNotNull(slots, nameof(slots));
 
-            int attacksPerTurn = attack.Properties.Get(PropertyKey.AttacksPerTurn);
+            int attacksPerTurn = attack.Engine != null
+                ? attack.Engine.AttacksPerTurn
+                : attack.Properties.Get(PropertyKey.AttacksPerTurn);
 
             // A card with 0 attacks never attacks, so added attacks do not change it.
             if (attacksPerTurn == 0)

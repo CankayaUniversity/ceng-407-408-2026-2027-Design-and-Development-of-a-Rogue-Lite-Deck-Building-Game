@@ -41,6 +41,9 @@ namespace Corpanimente.Rules.Battle
             else
             {
                 battle.Hand.Add(card);
+
+                // In the hand the card starts from the beginning again.
+                (card as BaseCard)?.ResetProgress();
             }
 
             battle.Slots.TryRemove(slot);
