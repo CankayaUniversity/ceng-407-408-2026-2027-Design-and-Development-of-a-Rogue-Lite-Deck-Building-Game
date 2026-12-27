@@ -194,6 +194,70 @@ namespace Corpanimente.Tests.Decks
             Assert.Throws<InvalidOperationException>(() => hand.Remove(card));
         }
 
+        [Test]
+        public void CountFree_EmptyHand_ReturnsCategoryLimits()
+        {
+            var hand = CreateHand();
+
+            Assert.AreEqual(2, hand.CountFree(CardCategory.Attack));
+            Assert.AreEqual(2, hand.CountFree(CardCategory.Defense));
+            Assert.AreEqual(5, hand.CountFree(CardCategory.Functional));
+        }
+
+        [Test]
+        public void CountFree_FourFunctionalCards_ReturnsOne()
+        {
+            var hand = CreateHand();
+
+            for (int i = 0; i < 4; i++)
+            {
+                hand.Add(CreateCard(CardCategory.Functional, soul));
+            }
+
+            Assert.AreEqual(1, hand.CountFree(CardCategory.Functional));
+        }
+
+        [Test]
+        public void CountFree_FullCategory_ReturnsZero()
+        {
+            var hand = CreateHand();
+            hand.Add(CreateCard(CardCategory.Attack, soul));
+            hand.Add(CreateCard(CardCategory.Attack, soul));
+
+            Assert.AreEqual(0, hand.CountFree(CardCategory.Attack));
+        }
+
+        [Test]
+        public void CountFree_OtherCategories_DoNotAffectCapacity()
+        {
+            var hand = CreateHand();
+            hand.Add(CreateCard(CardCategory.Attack, soul));
+            hand.Add(CreateCard(CardCategory.Defense, soul));
+
+            Assert.AreEqual(5, hand.CountFree(CardCategory.Functional));
+        }
+
+        [Test]
+        public void CountFree_AfterRemoval_RestoresCapacity()
+        {
+            var hand = CreateHand();
+            var card = CreateCard(CardCategory.Defense, soul);
+            hand.Add(card);
+
+            hand.Remove(card);
+
+            Assert.AreEqual(2, hand.CountFree(CardCategory.Defense));
+        }
+
+        [Test]
+        public void CountFree_Tarot_Throws()
+        {
+            var hand = CreateHand();
+
+            Assert.Throws<ArgumentException>(
+                () => hand.CountFree(CardCategory.Tarot));
+        }
+
         private static PlayerHand CreateHand()
         {
             return new PlayerHand(2, 2, 5);
