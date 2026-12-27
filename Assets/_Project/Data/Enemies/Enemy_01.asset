@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134b98705f0e3fb4a9897475cbb0eeaa, type: 3}
+  m_Name: Enemy_01
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Content.EnemyData
+  id: enemy_01
+  displayName: Enemy 1
+  soulMaxHealth: 800
+  bodyMaxHealth: 800
+  mindMaxHealth: 800
+  sprite: {fileID: 7933299655501098356, guid: 91d1a74bd6f51994f9d2e51373add809, type: 3}
+  actions:
+  - effects:
+    - kind: 0
+      trigger: 0
+      amount: 10
+      damageType: {fileID: 11400000, guid: 1fc05d04bc37f4c1692281dbabcb02f6, type: 2}
+      actsInEnemyTurn: 0
+      scope: 0
+    countdownTurns: 2
+    targetCharacter: 0
+  - effects:
+    - kind: 0
+      trigger: 0
+      amount: 10
+      damageType: {fileID: 11400000, guid: de2b957d404e74177990db75467a6772, type: 2}
+      actsInEnemyTurn: 0
+      scope: 0
+    countdownTurns: 2
+    targetCharacter: 1
+  - effects:
+    - kind: 0
+      trigger: 0
+      amount: 10
+      damageType: {fileID: 11400000, guid: a9b9ae0b5f0c041b185bb6a78bd23a78, type: 2}
+      actsInEnemyTurn: 0
+      scope: 0
+    countdownTurns: 2
+    targetCharacter: 2
