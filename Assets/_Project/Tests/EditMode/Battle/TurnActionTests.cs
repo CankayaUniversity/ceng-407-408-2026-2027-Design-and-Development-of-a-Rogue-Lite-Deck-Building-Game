@@ -54,8 +54,8 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(7, battle.Enemies[0].Health.Current);
-            Assert.AreEqual(10, battle.Enemies[1].Health.Current);
+            Assert.AreEqual(7, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
+            Assert.AreEqual(10, battle.Enemies[1].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             Assert.AreEqual(7, soul.Health.Current);
-            Assert.AreEqual(7, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(7, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [TestCase(EffectKind.AddDamage)]
@@ -127,7 +127,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(4, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(4, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -136,7 +136,7 @@ namespace Corpanimente.Tests.Battle
             PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(3)), SlotType.Attack, 0);
             PlaceActive(CreateFunctionalCard(soul, DamageEachTurn(4)), 0);
             var seenHealth = new List<int>();
-            battle.Enemies[0].Health.Changed += health => seenHealth.Add(health.Current);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).Changed += health => seenHealth.Add(health.Current);
 
             battle.ResolveTurn();
 
@@ -150,7 +150,7 @@ namespace Corpanimente.Tests.Battle
             PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(2)), SlotType.Attack, 1);
             PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(1)), SlotType.Attack, 0);
             var seenHealth = new List<int>();
-            battle.Enemies[0].Health.Changed += health => seenHealth.Add(health.Current);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).Changed += health => seenHealth.Add(health.Current);
 
             battle.ResolveTurn();
 
@@ -160,25 +160,27 @@ namespace Corpanimente.Tests.Battle
         [Test]
         public void ResolveTurn_FirstAttackCardDefeatsEnemy_SecondCardHitsNextEnemy()
         {
+            EmptyOtherBars(0);
             PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(10)), SlotType.Attack, 0);
             PlaceInSlot(CreateAttackCard(body, 1, DamageEachTurn(3)), SlotType.Attack, 1);
 
             battle.ResolveTurn();
 
-            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
-            Assert.AreEqual(7, battle.Enemies[1].Health.Current);
+            Assert.IsFalse(battle.Enemies[0].IsAlive);
+            Assert.AreEqual(7, battle.Enemies[1].GetHealth(CharacterType.Body).Current);
         }
 
         [Test]
         public void ResolveTurn_FirstHitDefeatsEnemy_SecondHitOfSameCardHitsNextEnemy()
         {
-            battle.Enemies[0].Health.TakeDamage(5);
+            EmptyOtherBars(0);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).TakeDamage(5);
             PlaceInSlot(CreateAttackCard(soul, 2, DamageEachTurn(6)), SlotType.Attack, 0);
 
             battle.ResolveTurn();
 
-            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
-            Assert.AreEqual(4, battle.Enemies[1].Health.Current);
+            Assert.IsFalse(battle.Enemies[0].IsAlive);
+            Assert.AreEqual(4, battle.Enemies[1].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -189,7 +191,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(4, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(4, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -200,7 +202,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(4, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(4, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -224,7 +226,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(10, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
@@ -249,7 +251,7 @@ namespace Corpanimente.Tests.Battle
 
             battle.ResolveTurn();
 
-            Assert.AreEqual(10, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(10, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
             Assert.AreSame(card, GetSlot(SlotType.Defense, 0).Occupant);
         }
 
@@ -344,11 +346,12 @@ namespace Corpanimente.Tests.Battle
                 new FakeEnemyDefinition(
                     "enemy_first", 10, CreateAction(1, CharacterType.Soul, DamageEachTurn(3))),
                 new FakeEnemyDefinition("enemy_second", 10));
+            EmptyOtherBars(0);
             PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(10)), SlotType.Attack, 0);
 
             battle.ResolveTurn();
 
-            Assert.IsFalse(battle.Enemies[0].Health.IsAlive);
+            Assert.IsFalse(battle.Enemies[0].IsAlive);
             Assert.AreEqual(10, soul.Health.Current);
         }
 
@@ -362,7 +365,7 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             Assert.AreEqual(9, soul.Health.Current);
-            Assert.AreEqual(7, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(7, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         // Duration of functional cards
@@ -440,13 +443,14 @@ namespace Corpanimente.Tests.Battle
             battle.ResolveTurn();
 
             // 3 damage in the first turn, 2 in the second.
-            Assert.AreEqual(5, battle.Enemies[0].Health.Current);
+            Assert.AreEqual(5, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
         }
 
         [Test]
         public void ResolveTurn_BattleEnds_DurationDoesNotAdvance()
         {
             battle = CreateBattle(new FakeEnemyDefinition("enemy_test", 10));
+            EmptyOtherBars(0);
             FunctionalCard card = CreateTimedCard(soul, 3, DamageEachTurn(10));
             PlaceActive(card, 0);
 
@@ -476,7 +480,8 @@ namespace Corpanimente.Tests.Battle
             PlaceActive(CreateTimedCard(soul, 1, HealEachTurn(1)), 0);
             int raisedCount = 0;
             battle.Events.TurnResolved += _ => raisedCount++;
-            battle.Events.CardRemoved += _ => battle.Enemies[0].Health.TakeDamage(10);
+            EmptyOtherBars(0);
+            battle.Events.CardRemoved += _ => battle.Enemies[0].GetHealth(CharacterType.Soul).TakeDamage(10);
 
             battle.ResolveTurn();
 
@@ -516,7 +521,9 @@ namespace Corpanimente.Tests.Battle
         [Test]
         public void ResolveTurn_LastEnemyFalls_BattleEndsAfterAllCardsActed()
         {
-            battle.Enemies[1].Health.TakeDamage(10);
+            EmptyOtherBars(0);
+            EmptyOtherBars(1);
+            battle.Enemies[1].GetHealth(CharacterType.Soul).TakeDamage(10);
             soul.Health.TakeDamage(5);
             PlaceActive(CreateFunctionalCard(soul, DamageEachTurn(10)), 0);
             PlaceActive(CreateFunctionalCard(soul, HealEachTurn(2)), 1);
@@ -531,6 +538,8 @@ namespace Corpanimente.Tests.Battle
         [Test]
         public void ResolveTurn_HitsLeftAfterLastEnemyFalls_EndsWithVictory()
         {
+            EmptyOtherBars(0);
+            EmptyOtherBars(1);
             PlaceInSlot(CreateAttackCard(soul, 3, DamageEachTurn(10)), SlotType.Attack, 0);
 
             battle.ResolveTurn();
@@ -555,17 +564,149 @@ namespace Corpanimente.Tests.Battle
         public void ResolveTurn_CharacterAndLastEnemyFallInSameStep_GivesDefeat()
         {
             battle = CreateBattle(new FakeEnemyDefinition("enemy_test", 10));
+            EmptyOtherBars(0);
             PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(10)), SlotType.Attack, 0);
 
             // The character falls after the enemy, so an outcome checked too early would be victory.
-            battle.Enemies[0].Health.Died += _ => body.Health.TakeDamage(10);
+            battle.Enemies[0].GetHealth(CharacterType.Soul).Died += _ => body.Health.TakeDamage(10);
 
             battle.ResolveTurn();
 
             Assert.AreEqual(BattleResult.Defeat, battle.Result);
         }
 
+        [TestCase(CharacterType.Soul)]
+        [TestCase(CharacterType.Body)]
+        [TestCase(CharacterType.Mind)]
+        public void ResolveTurn_AttackDamagesOnlyOwnersBar(CharacterType type)
+        {
+            Character owner = battle.Characters.First(c => c.Type == type);
+            PlaceInSlot(CreateAttackCard(owner, 1, DamageEachTurn(3)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            foreach (Character character in battle.Characters)
+            {
+                int expected = character.Type == type ? 7 : 10;
+                Assert.AreEqual(expected, battle.Enemies[0].GetHealth(character.Type).Current);
+            }
+        }
+
+        [TestCase(CharacterType.Soul)]
+        [TestCase(CharacterType.Body)]
+        [TestCase(CharacterType.Mind)]
+        public void ResolveTurn_EmptyBar_TargetsNextEnemy(CharacterType type)
+        {
+            Character owner = battle.Characters.First(c => c.Type == type);
+            battle.Enemies[0].GetHealth(type).TakeDamage(10);
+            PlaceInSlot(CreateAttackCard(owner, 1, DamageEachTurn(3)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.IsTrue(battle.Enemies[0].IsAlive);
+            Assert.AreEqual(0, battle.Enemies[0].GetHealth(type).Current);
+            Assert.AreEqual(7, battle.Enemies[1].GetHealth(type).Current);
+        }
+
+        [TestCase(CharacterType.Soul)]
+        [TestCase(CharacterType.Body)]
+        [TestCase(CharacterType.Mind)]
+        public void ResolveTurn_AllMatchingBarsEmpty_SkipsDamage(CharacterType type)
+        {
+            Character owner = battle.Characters.First(c => c.Type == type);
+            foreach (Enemy enemy in battle.Enemies)
+            {
+                enemy.GetHealth(type).TakeDamage(10);
+            }
+
+            PlaceInSlot(CreateAttackCard(owner, 1, DamageEachTurn(3)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            foreach (Enemy enemy in battle.Enemies)
+            {
+                foreach (Character character in battle.Characters)
+                {
+                    int expected = character.Type == type ? 0 : 10;
+                    Assert.AreEqual(expected, enemy.GetHealth(character.Type).Current);
+                }
+            }
+
+            Assert.AreEqual(BattleStatus.Active, battle.Status);
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void ResolveTurn_EnemyWithEmptyBars_StillActs(int emptyBars)
+        {
+            battle = CreateBattle(new FakeEnemyDefinition(
+                "enemy_test", 10, CreateAction(2, CharacterType.Soul, DamageEachTurn(3))));
+            Enemy enemy = battle.Enemies[0];
+            enemy.GetHealth(CharacterType.Soul).TakeDamage(10);
+            if (emptyBars == 2)
+            {
+                enemy.GetHealth(CharacterType.Body).TakeDamage(10);
+            }
+
+            battle.ResolveTurn();
+
+            Assert.IsTrue(enemy.IsAlive);
+            Assert.AreEqual(1, enemy.TurnsUntilAction);
+            Assert.AreEqual(10, soul.Health.Current);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(7, soul.Health.Current);
+            Assert.AreEqual(BattleStatus.Active, battle.Status);
+        }
+
+        [Test]
+        public void ResolveTurn_ExcessDamage_DoesNotHitNextEnemy()
+        {
+            PlaceInSlot(CreateAttackCard(soul, 1, DamageEachTurn(30)), SlotType.Attack, 0);
+
+            battle.ResolveTurn();
+
+            Assert.AreEqual(0, battle.Enemies[0].GetHealth(CharacterType.Soul).Current);
+            Assert.AreEqual(10, battle.Enemies[1].GetHealth(CharacterType.Soul).Current);
+            Assert.IsTrue(battle.Enemies[0].IsAlive);
+        }
+
+        [Test]
+        public void Battle_EndsOnlyWhenAllEnemyBarsAreEmpty()
+        {
+            Enemy first = battle.Enemies[0];
+            Enemy second = battle.Enemies[1];
+
+            EmptyOtherBars(0);
+            first.GetHealth(CharacterType.Soul).TakeDamage(10);
+
+            Assert.IsFalse(first.IsAlive);
+            Assert.AreEqual(BattleStatus.Active, battle.Status);
+
+            second.GetHealth(CharacterType.Soul).TakeDamage(10);
+            second.GetHealth(CharacterType.Body).TakeDamage(10);
+
+            Assert.IsTrue(second.IsAlive);
+            Assert.AreEqual(BattleStatus.Active, battle.Status);
+
+            second.GetHealth(CharacterType.Mind).TakeDamage(10);
+
+            Assert.IsFalse(second.IsAlive);
+            Assert.AreEqual(BattleStatus.Ended, battle.Status);
+            Assert.AreEqual(BattleResult.Victory, battle.Result);
+        }
+
         // Helpers
+
+        private void EmptyOtherBars(int index)
+        {
+            Enemy enemy = battle.Enemies[index];
+            Health bodyBar = enemy.GetHealth(CharacterType.Body);
+            Health mindBar = enemy.GetHealth(CharacterType.Mind);
+            bodyBar.TakeDamage(bodyBar.Maximum);
+            mindBar.TakeDamage(mindBar.Maximum);
+        }
 
         private BattleSystem CreateBattle(params IEnemyDefinition[] enemies)
         {

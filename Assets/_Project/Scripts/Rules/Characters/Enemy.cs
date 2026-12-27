@@ -7,9 +7,12 @@ namespace Corpanimente.Rules.Characters
     /// <summary>One opponent in a battle.</summary>
     public sealed class Enemy
     {
+        private readonly EnemyHealthBars healthBars;
+
         public IEnemyDefinition Definition { get; }
-        public Health Health { get; }
         public IEnemyBehavior Behavior { get; }
+
+        public bool IsAlive => healthBars.IsAlive;
 
         // Null if no action has been chosen or the enemy has no actions.
         public EnemyAction NextAction { get; private set; }
@@ -23,10 +26,19 @@ namespace Corpanimente.Rules.Characters
             }
 
             Definition = definition;
-            Health = new Health(definition.MaxHealth);
 
-            // The only read of Actions: the content asset builds new objects on every read.
+            healthBars = new EnemyHealthBars(
+                definition.GetMaxHealth(CharacterType.Soul),
+                definition.GetMaxHealth(CharacterType.Body),
+                definition.GetMaxHealth(CharacterType.Mind));
+
+            // The content asset builds new objects on every read.
             Behavior = new SequentialBehavior(definition.Actions);
+        }
+
+        public Health GetHealth(CharacterType type)
+        {
+            return healthBars.GetHealth(type);
         }
 
         internal void ChooseNextAction(BattleSystem battle, IRandom random)
@@ -38,14 +50,15 @@ namespace Corpanimente.Rules.Characters
         // Returns true in the turn in which the enemy acts.
         internal bool AdvanceCountdown()
         {
-            if (NextAction == null)
+            if (!IsAlive || NextAction == null)
             {
                 return false;
             }
 
             if (TurnsUntilAction == 0)
             {
-                throw new InvalidOperationException("The next action must be chosen before the countdown goes on.");
+                throw new InvalidOperationException(
+                    "The next action must be chosen before the countdown goes on.");
             }
 
             TurnsUntilAction--;

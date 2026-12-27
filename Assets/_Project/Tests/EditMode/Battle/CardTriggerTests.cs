@@ -133,6 +133,8 @@ namespace Corpanimente.Tests.Battle
         [Test]
         public void ResolveTurn_AttackAfterLastEnemyFell_Fails()
         {
+            battle.Enemies[0].GetHealth(CharacterType.Body).TakeDamage(10);
+            battle.Enemies[0].GetHealth(CharacterType.Mind).TakeDamage(10);
             PlaceAttack("attack", soul, 0, 2, DamageEachTurn(10));
 
             battle.ResolveTurn();

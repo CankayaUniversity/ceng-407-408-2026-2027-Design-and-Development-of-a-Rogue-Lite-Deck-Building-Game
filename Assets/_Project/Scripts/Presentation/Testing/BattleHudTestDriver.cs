@@ -55,7 +55,7 @@ namespace Corpanimente.Presentation.Testing
         private sealed class TestEnemy : IEnemyDefinition
         {
             public string Id => "enemy_hud_test";
-            public int MaxHealth => 1;
+            public int GetMaxHealth(CharacterType type) => 1;
 
             public IReadOnlyList<EnemyAction> Actions { get; } =
                 new[] { new EnemyAction(Array.Empty<IEffectDefinition>(), 1, CharacterType.Soul) };
