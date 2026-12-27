@@ -42,9 +42,15 @@ namespace Corpanimente.Rules.Battle
                 return CommandResult.Reject(RejectReason.SlotTypeMismatch);
             }
 
-            if (!slot.IsEmpty)
+                        if (!slot.IsEmpty)
             {
                 return CommandResult.Reject(RejectReason.SlotOccupied);
+            }
+
+            RejectReason gearReason = GearPlacementRule.Check(card, battle.Slots);
+            if (gearReason != RejectReason.None)
+            {
+                return CommandResult.Reject(gearReason);
             }
 
             return CommandResult.Accept();
