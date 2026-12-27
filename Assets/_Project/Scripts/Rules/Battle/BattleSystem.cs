@@ -386,7 +386,7 @@ namespace Corpanimente.Rules.Battle
             enemy.ChooseNextAction(this, Random);
         }
 
-        // Only enemy damage is reduced by defense cards.
+        // Only enemy damage is changed by guard cards and reduced by defense cards.
         private void RunEnemyEffect(IEffectDefinition effect, Enemy enemy, EffectContext context)
         {
             if (effect.Kind != EffectKind.Damage)
@@ -395,16 +395,27 @@ namespace Corpanimente.Rules.Battle
                 return;
             }
 
-            Character target = GetCharacter(enemy.NextAction.TargetCharacter);
-            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots);
+            GuardedHit hit = MindGuardRule.GetHit(effect, enemy.NextAction.TargetCharacter, Slots);
+            Character target = GetCharacter(hit.Target);
+            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(hit.Damage, target, Slots);
 
             // A character that already fell in this turn has nothing left to protect.
             if (target.Health.IsAlive)
             {
-                ReportDefense(effect, reduced, target);
+                ReportGuards(hit);
+                ReportDefense(hit.Damage, reduced, target);
             }
 
-            effectResolver.Resolve(reduced, context);
+            // The target is given here, because a guard card can change it.
+            effectResolver.Resolve(reduced, new EffectContext(this, null, null, enemy, target.Health, 0));
+        }
+
+        private void ReportGuards(GuardedHit hit)
+        {
+            foreach (CardInstance card in hit.ChangedBy)
+            {
+                Events.RaiseCardTriggered(card, TakeTriggerOrder());
+            }
         }
 
         // Small armor can be lost in rounding; then the cards tried but changed nothing.
