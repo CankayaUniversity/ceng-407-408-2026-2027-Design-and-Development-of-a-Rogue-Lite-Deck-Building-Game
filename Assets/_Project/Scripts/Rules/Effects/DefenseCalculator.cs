@@ -12,7 +12,8 @@ namespace Corpanimente.Rules.Effects
         public IEffectDefinition GetDamageEffect(
             IEffectDefinition effect,
             Character target,
-            SlotArea slots)
+            SlotArea slots,
+            IReadOnlyList<Enemy> enemies = null)
         {
             RequireDamage(effect);
             RequireNotNull(target, nameof(target));
@@ -22,6 +23,7 @@ namespace Corpanimente.Rules.Effects
             foreach (BaseCard card in FindProtectingCards(effect.DamageType, target, slots))
             {
                 armor += SumArmorOfCard(card, effect.DamageType);
+                armor = checked(armor + NazarArmorBonus.Calculate(card, enemies));
             }
 
             if (armor == 0)

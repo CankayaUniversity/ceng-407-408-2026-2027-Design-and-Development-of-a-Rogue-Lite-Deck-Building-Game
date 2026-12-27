@@ -11,6 +11,7 @@ namespace Corpanimente.Rules.Characters
 
         public IEnemyDefinition Definition { get; }
         public IEnemyBehavior Behavior { get; }
+        public NazarCharges Nazar { get; } = new NazarCharges();
 
         public bool IsAlive => healthBars.IsAlive;
 

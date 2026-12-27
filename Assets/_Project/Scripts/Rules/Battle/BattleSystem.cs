@@ -74,6 +74,7 @@ namespace Corpanimente.Rules.Battle
                 {
                     new DamageHandler(),
                     new HealHandler(),
+                    new GrowNazarHandler(),
                     new ShiftGearHandler(),
                     new RaiseFibonacciLimitHandler()
                 },
@@ -289,7 +290,12 @@ namespace Corpanimente.Rules.Battle
         private void RunAttackCard(BaseCard card)
         {
             // Only functional cards have activations, so the activation id is 0.
-            var context = new EffectContext(this, card, card.Owner, null, null, 0);
+            var context = new EffectContext(this, card, card.Owner, null, null, 0)
+            {
+                NazarBonus = new NazarDamageBonus(
+                    (modifier, changed) => ReportTrigger(modifier, true, changed))
+            };
+
             int attackCount = attackCalculator.GetAttackCount(card, Slots);
 
             if (attackCount > 0)
@@ -304,7 +310,7 @@ namespace Corpanimente.Rules.Battle
 
                 foreach (IEffectDefinition effect in card.Definition.Effects)
                 {
-                    if (RunsEachTurn(effect))
+                    if (RunsEachTurn(effect) && effect.Kind != EffectKind.AddNazar)
                     {
                         hasRun = true;
                         hasChanged |= effectResolver.Resolve(GetAttackEffect(effect, card), context);
@@ -396,7 +402,7 @@ namespace Corpanimente.Rules.Battle
             }
 
             Character target = GetCharacter(enemy.NextAction.TargetCharacter);
-            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots);
+            IEffectDefinition reduced = defenseCalculator.GetDamageEffect(effect, target, Slots, Enemies);
 
             // A character that already fell in this turn has nothing left to protect.
             if (target.Health.IsAlive)
