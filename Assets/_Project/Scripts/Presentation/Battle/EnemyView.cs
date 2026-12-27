@@ -17,6 +17,7 @@ namespace Corpanimente.Presentation.Battle
         [SerializeField] private HealthView mindHealthView;
         [SerializeField] private TMP_Text countdownText;
         [SerializeField] private TMP_Text actionText;
+        [SerializeField] private TMP_Text nazarText;
 
         private SpriteRenderer enemyRenderer;
         private Sprite placeholderSprite;
@@ -86,6 +87,9 @@ namespace Corpanimente.Presentation.Battle
 
         private void RefreshTexts()
         {
+            int charges = boundEnemy.Nazar.Count;
+            nazarText.text = charges > 0 ? $"Nazar {charges}" : string.Empty;
+
             EnemyAction action = boundEnemy.NextAction;
 
             if (action == null)

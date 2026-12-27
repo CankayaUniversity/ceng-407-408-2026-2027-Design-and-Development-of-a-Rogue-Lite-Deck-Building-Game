@@ -144,6 +144,7 @@ namespace Corpanimente.Presentation.Battle
                 cardView.ReturnHome();
             }
 
+            cardView.RefreshValues();
             if (battle.Status == BattleStatus.Ended)
             {
                 // This also cancels a drag that is going on.
