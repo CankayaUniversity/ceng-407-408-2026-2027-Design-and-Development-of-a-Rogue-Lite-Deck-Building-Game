@@ -22,6 +22,9 @@ namespace Corpanimente.Rules.Battle
         // True while a step runs; falls in a step are checked together after it.
         private bool isResolvingStep;
 
+        // The next number for CardTriggered and CardTriggerFailed. Starts at 0 in every turn.
+        private int nextTriggerOrder;
+
         public BattleStatus Status { get; private set; }
 
         // Meaningful only when Status is Ended.
@@ -213,6 +216,8 @@ namespace Corpanimente.Rules.Battle
         // middle does not end the battle before the rest has acted.
         private void RunTurnActions()
         {
+            nextTriggerOrder = 0;
+
             ApplyPendingCommands();
             RunFunctionalCards();
 
@@ -238,14 +243,19 @@ namespace Corpanimente.Rules.Battle
         {
             // The target stays empty here; EffectResolver picks it when each effect runs.
             var context = new EffectContext(this, card, card.Owner, null, null, card.ActivationId);
+            bool hasRun = false;
+            bool hasChanged = false;
 
             foreach (IEffectDefinition effect in card.Definition.Effects)
             {
                 if (effect.Trigger == EffectTrigger.EachTurn && !ChangesAttackCards(effect))
                 {
-                    effectResolver.Resolve(effect, context);
+                    hasRun = true;
+                    hasChanged |= effectResolver.Resolve(effect, context);
                 }
             }
+
+            ReportTrigger(card, hasRun, hasChanged);
         }
 
         // These effects have no handler: they do nothing on their own and only change attack cards.
@@ -274,13 +284,42 @@ namespace Corpanimente.Rules.Battle
 
             for (int i = 0; i < attackCount; i++)
             {
+                bool hasRun = false;
+                bool hasChanged = false;
+
                 foreach (IEffectDefinition effect in card.Definition.Effects)
                 {
                     if (effect.Trigger == EffectTrigger.EachTurn)
                     {
-                        effectResolver.Resolve(GetAttackEffect(effect, card), context);
+                        hasRun = true;
+                        hasChanged |= effectResolver.Resolve(GetAttackEffect(effect, card), context);
                     }
                 }
+
+                // Inside the loop: a card that attacks twice is shown twice.
+                ReportTrigger(card, hasRun, hasChanged);
+            }
+        }
+
+        // Tells the views what the card did. A card without an effect to run is not shown.
+        private void ReportTrigger(CardInstance card, bool hasRun, bool hasChanged)
+        {
+            if (!hasRun)
+            {
+                return;
+            }
+
+            // Counted before the event, so the number stays right even if a listener throws.
+            int order = nextTriggerOrder;
+            nextTriggerOrder++;
+
+            if (hasChanged)
+            {
+                Events.RaiseCardTriggered(card, order);
+            }
+            else
+            {
+                Events.RaiseCardTriggerFailed(card, order);
             }
         }
 
