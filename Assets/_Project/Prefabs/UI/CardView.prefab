@@ -225,6 +225,7 @@ GameObject:
   - component: {fileID: 7934466270087049629}
   - component: {fileID: 4404188656060975105}
   - component: {fileID: 1827473679054184591}
+  - component: {fileID: 6935214866696996167}
   m_Layer: 5
   m_Name: CardView
   m_TagString: Untagged
@@ -318,4 +319,26 @@ MonoBehaviour:
   image: {fileID: 1241018313214865255}
   titleText: {fileID: 2667515160086802571}
   canvasGroup: {fileID: 4404188656060975105}
+  shake: {fileID: 6935214866696996167}
   waitingAlpha: 0.5
+--- !u!114 &6935214866696996167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5907349594796290576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa342663f7fed4033ad03afbbb64c162, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Corpanimente::Corpanimente.Presentation.Battle.CardShake
+  angle: 12
+  growth: 0.14
+  duration: 0.55
+  swings: 2
+  failedStopPoint: 0.375
+  failedHoldTime: 0.08
+  failedReturnTime: 0.06
+  firstGap: 0.25
+  speedUp: 0.16

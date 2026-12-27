@@ -14,6 +14,7 @@ namespace Corpanimente.Presentation.Battle
         [SerializeField] private Image image;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private CardShake shake;
         [SerializeField, Range(0f, 1f)] private float waitingAlpha = 0.5f;
 
         // Null while the card cannot be dragged.
@@ -37,6 +38,23 @@ namespace Corpanimente.Presentation.Battle
 
             // Without an override the Image shows its own sprite, the placeholder of the prefab.
             image.overrideSprite = data != null ? data.Illustration : null;
+        }
+
+        // The order is the place of the card in its turn; a later card starts later.
+        public void PlayTriggered(int order)
+        {
+            if (CanShake())
+            {
+                shake.PlayTriggered(order);
+            }
+        }
+
+        public void PlayTriggerFailed(int order)
+        {
+            if (CanShake())
+            {
+                shake.PlayFailed(order);
+            }
         }
 
         // A dragged card moves to this layer, so it is drawn in front of the slots and the hand.
@@ -112,6 +130,9 @@ namespace Corpanimente.Presentation.Battle
                 return;
             }
 
+            // The player moves the card now, so it must be straight and stay straight.
+            shake.Stop();
+
             grabOffset = transform.position - grabPoint;
             home = transform.parent;
             homeIndex = transform.GetSiblingIndex();
@@ -138,6 +159,12 @@ namespace Corpanimente.Presentation.Battle
             {
                 ReturnHome();
             }
+        }
+
+        // A card that is away from its slot does not shake.
+        private bool CanShake()
+        {
+            return !IsDragging && !isWaiting;
         }
 
         private void FollowPointer(PointerEventData eventData)
