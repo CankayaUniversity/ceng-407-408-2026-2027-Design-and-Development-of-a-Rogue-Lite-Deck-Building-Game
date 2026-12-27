@@ -26,6 +26,12 @@ namespace Corpanimente.Rules.Battle
 
         private static bool CanShift(EngineState engine, int shift)
         {
+            // A stalled Engine stays in gear 1 until the stall ends.
+            if (engine.IsStalled)
+            {
+                return false;
+            }
+
             return shift > 0 ? engine.Gear < engine.MaxGear : engine.Gear > 1;
         }
 
