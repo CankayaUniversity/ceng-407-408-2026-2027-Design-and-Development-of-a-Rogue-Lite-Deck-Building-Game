@@ -16,6 +16,14 @@ namespace Corpanimente.Rules.Battle
 
         // All cards of the discard pile went back to the draw pile.
         public event Action DiscardRecycled;
+
+        // The number is the place in the turn: 0 for the first card, then 1, 2, ...
+        // A turn is resolved at once, so a view needs it to show the cards one after another.
+        public event Action<CardInstance, int> CardTriggered;
+
+        // The card tried to act but changed nothing, for example it healed a character with
+        // full health. It shares the numbers of CardTriggered, so the two never overlap.
+        public event Action<CardInstance, int> CardTriggerFailed;
         public event Action<CommandResult> CommandRejected;
         public event Action<TurnState> TurnStateChanged;
 
@@ -53,6 +61,16 @@ namespace Corpanimente.Rules.Battle
         internal void RaiseDiscardRecycled()
         {
             DiscardRecycled?.Invoke();
+        }
+
+        internal void RaiseCardTriggered(CardInstance card, int order)
+        {
+            CardTriggered?.Invoke(card, order);
+        }
+
+        internal void RaiseCardTriggerFailed(CardInstance card, int order)
+        {
+            CardTriggerFailed?.Invoke(card, order);
         }
 
         internal void RaiseCommandRejected(CommandResult result)
