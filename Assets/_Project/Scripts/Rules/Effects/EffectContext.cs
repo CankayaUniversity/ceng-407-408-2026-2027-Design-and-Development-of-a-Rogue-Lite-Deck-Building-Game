@@ -17,6 +17,8 @@ namespace Corpanimente.Rules.Effects
         public Health Target { get; }
         public int ActivationId { get; }
 
+        internal NazarDamageBonus NazarBonus { get; set; }
+
         public EffectContext(
             BattleSystem battle,
             CardInstance source,

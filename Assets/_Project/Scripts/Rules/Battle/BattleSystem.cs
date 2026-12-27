@@ -284,7 +284,12 @@ namespace Corpanimente.Rules.Battle
         private void RunAttackCard(BaseCard card)
         {
             // Only functional cards have activations, so the activation id is 0.
-            var context = new EffectContext(this, card, card.Owner, null, null, 0);
+            var context = new EffectContext(this, card, card.Owner, null, null, 0)
+            {
+                NazarBonus = new NazarDamageBonus(
+                    (modifier, changed) => ReportTrigger(modifier, true, changed))
+            };
+
             int attackCount = attackCalculator.GetAttackCount(card, Slots);
 
             if (attackCount > 0)

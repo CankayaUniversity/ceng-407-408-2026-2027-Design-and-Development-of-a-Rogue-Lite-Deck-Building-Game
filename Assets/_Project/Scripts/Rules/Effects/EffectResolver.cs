@@ -87,7 +87,10 @@ namespace Corpanimente.Rules.Effects
                 context.Owner,
                 context.Enemy,
                 target,
-                context.ActivationId);
+                context.ActivationId)
+            {
+                NazarBonus = context.NazarBonus
+            };
 
             return handler.Apply(effect, resolvedContext);
         }
